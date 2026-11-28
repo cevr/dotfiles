@@ -12,10 +12,6 @@ Intro for the orchestrator.
 
 Hand back a stat block.
 
-## Planner
-
-Plan it.
-
 ## Implementor
 
 Build it.
@@ -31,7 +27,7 @@ describe('agentFile', () => {
     const text = agentFile('verifier', protocol, safety);
     expect(text).toStartWith('---\nname: verifier\ndescription: ');
     for (const part of ['## Every role', '## Verifier\n\nVerify it.', '- Write files with Write.']) expect(text).toContain(part);
-    for (const part of ['## Planner', '## Implementor', 'Intro for the orchestrator', 'Every loop agent reads this']) expect(text).not.toContain(part);
+    for (const part of ['## Implementor', 'Intro for the orchestrator', 'Every loop agent reads this']) expect(text).not.toContain(part);
   });
 
   test("the Codex file carries the same instructions, with the role's effort and no pinned model", () => {
@@ -41,7 +37,7 @@ describe('agentFile', () => {
     expect(text).not.toMatch(/^model = /m);
     expect(text).toContain("developer_instructions = '''\nYou are the implementor of one orchestrate unit");
     expect(text).toContain('## Implementor\n\nBuild it.');
-    expect(() => codexFile('planner', protocol.replace('Plan it.', "Plan it '''."), safety)).toThrow();
+    expect(() => codexFile('implementor', protocol.replace('Build it.', "Build it '''."), safety)).toThrow();
   });
 
   test('fails loudly when protocol.md loses a section a role needs', () => {
@@ -57,7 +53,7 @@ test("a file written for a role the script no longer has, or under a role's form
   writeFileSync(join(dir, 'orchestrate-verifier.md'), written.replace('name: verifier', 'name: orchestrate-verifier'));
   writeFileSync(join(dir, 'verifier.md'), written);
   writeFileSync(join(dir, 'notes.md'), '---\nname: notes\n---\nA hand-written agent.\n');
-  expect(retired([dir], ['planner', 'implementor', 'verifier']).sort()).toEqual([join(dir, 'orchestrate-verifier.md'), join(dir, 'reviewer.md')]);
+  expect(retired([dir], ['implementor', 'verifier']).sort()).toEqual([join(dir, 'orchestrate-verifier.md'), join(dir, 'reviewer.md')]);
 });
 
 const readHere = (path: string) => readFileSync(join(import.meta.dir, path), 'utf8');
@@ -97,6 +93,6 @@ test('each role prompt is short: the implementor and the verifier near 5k charac
 });
 
 test('the committed agents match protocol.md and safety.md (run bun agents.ts)', () => {
-  expect(Object.keys(ROLES) as Role[]).toEqual(['planner', 'implementor', 'verifier']);
+  expect(Object.keys(ROLES) as Role[]).toEqual(['implementor', 'verifier']);
   expect(stale()).toEqual([]);
 });

@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Run work as units of background agents (implementor, verifier, an optional planner) from an OpenCode, Claude Code or Codex session, verified by runs, never by review. Use when the user asks to orchestrate, coordinate, run a swarm, or fan a plan out to agents.
+description: Run work as units of background agents (implementor, verifier) from an OpenCode, Claude Code or Codex session, verified by runs, never by review. Use when the user asks to orchestrate, coordinate, run a swarm, or fan a plan out to agents.
 ---
 
 # Orchestrate
@@ -10,7 +10,7 @@ You run the work, never the code: split it into units, start one agent per unit,
 ## Frame
 
 - Restate the owner's goal in one line, word for word where he gave it. It opens the plan, every brief and the close.
-- A unit is one change with one Done line: its **acceptance law**, a command whose output proves it (a property, a model-based test, a Quint model when steps interleave). If you can't name the evidence, the unit isn't scoped yet.
+- A unit is one change with one Done line, which you write: its **acceptance law**, a command whose output proves it (a property, a model-based test, a Quint model when steps interleave). If you can't name the evidence, the unit isn't scoped yet.
 - One or two files with an obvious fix: one agent, no units.
 - Settle a fork you could run by prototype, not by asking. Order units riskiest first; start one end to end before you fan out.
 - **At most four lanes** run at once, on units that share no files. A child stacks on its parent's head.
@@ -22,7 +22,7 @@ The run dir `tmp/orchestrate/<run>/` in the main checkout holds a folder per uni
 ## A unit
 
 1. `orchestrate({ action: "lane", unit, purpose })` makes its workspace and branch (or `work new` per `AGENTS.md`).
-2. Start its implementor in the background, described `implementor <unit> r<N> — <purpose> (lane: <path>)`. The brief: the goal, the Done line, the writable paths, the workspace, then `Finish the whole list; be economical.` as its last line. A planner writes the spec first only when the law is hard to state.
+2. Start its implementor in the background, described `implementor <unit> r<N> — <purpose> (lane: <path>)`. The brief: the goal, the Done line, the writable paths, the workspace, then `Finish the whole list; be economical.` as its last line. You plan the unit yourself: you write its goal and Done line, and its `spec.md` when the law needs more than a line.
 3. **Done** = the law red before and green after, the checks the change affects green (the receipt: `bun ~/Developer/personal/dotfiles/opencode/scripts/receipt.ts -- '<commands>'`), and `request.ts <unit dir> <N>` exit 0.
 4. `orchestrate({ action: "land", units: [<unit>] })`: the merge check runs, then the push. A red merge check never pushes; it becomes a fix unit.
 5. Before an install, one fresh verifier **runs** the built pair (`orchestrate({ action: "verify" })` answers its call). Verdict `pass`, `issues` (each failure a run proved) or `blocked`, which never passes. Nothing else is a verdict; there is no review step.
@@ -42,7 +42,6 @@ A round with `issues` goes back to the unit as its next round, with the findings
 
 | Role | Agent | Effort | Context |
 | --- | --- | --- | --- |
-| planner | `planner` (Fable, then Opus) | medium | fresh |
 | implementor | `implementor` on Opus | Opus medium | kept for round 2 |
 | verifier | `verifier` on Opus only | medium | fresh each time |
 

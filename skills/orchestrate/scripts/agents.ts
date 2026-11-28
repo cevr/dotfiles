@@ -16,14 +16,13 @@ export const CODEX_AGENTS = join(here, '..', '..', '..', 'codex', 'agents');
 const TOOLS = 'Bash, Read, Edit, Write, Skill, Monitor, TaskStop, WebFetch, WebSearch';
 
 export const ROLES = Object.freeze({
-  planner: 'Writes one orchestrate unit\'s spec and its red acceptance law. Changes no product code.',
   implementor: 'The sole writer of one orchestrate unit: builds it until its acceptance law is green and hands back a stat block.',
   verifier: 'Runs what an orchestrate unit or batch built, on a clean checkout of its head, and files only failures a run proves.',
 } as const);
 export type Role = keyof typeof ROLES;
 
 /** The Codex efforts in SKILL.md's role table; no file pins a model. A verifier runs at medium, always. */
-const CODEX_EFFORT: Record<Role, string> = { planner: 'high', implementor: 'max', verifier: 'medium' };
+const CODEX_EFFORT: Record<Role, string> = { implementor: 'max', verifier: 'medium' };
 
 /** protocol.md's `## ` sections by heading. */
 const sections = (text: string) =>

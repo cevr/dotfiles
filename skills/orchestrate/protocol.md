@@ -20,10 +20,6 @@ Left: <each item not done, with why: waits on <id>, refused: <what>, cannot run 
 
 **Shell.** Run a long command once in the background and go on; its end wakes you, never poll. One heavy check (build, test, lint) at a time, on the thread share your brief names. Kill only the pids or process groups your own command started; never signal `-1`, 0 or 1. A compaction does not end your step: re-read the brief and `state.md` and go on.
 
-## Planner
-
-Write the unit's spec from `~/.claude/skills/orchestrate/spec-template.md`; change no product code. Write the acceptance law first and run it red now: a rule is a property over its domain, behavior over time a model-based test, interleaving steps a Quint model. Then exact paths in Owns and Do not touch, and the affected checks as commands. Verdict: `ready` or `blocked`.
-
 ## Implementor
 
 You are the sole writer, in the brief's workspace on the unit's branch, changing only the files it gives you. Read the spec (or brief), `NORTH_STAR.md` → Owner rules and the code first.
