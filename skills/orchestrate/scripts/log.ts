@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // The only writer of a unit's transitions: appends one checked line to `<unit dir>/log.md`
 // in the form timing.ts and status.ts read. It refuses an unknown state, a `from` that is not
-// the unit's current state, and a round below the last one (a rewrite's decide → r1 excepted).
+// the unit's current state, a round below the last one, and a retired state (`plan`, `decide`).
 // A former state name (`review`, which a session that read the skill before the rename still
 // writes; `integration-check`, from before batches) is recorded as its current one (`verify`;
 // `ready`), as transition.ts reads it.
@@ -16,13 +16,16 @@
 //   hand-back this way, so a move the orchestrator logged first is not logged twice.
 import { appendFileSync, existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { currentState, transitions } from './transition.ts';
+import { currentState, RETIRED, transitions } from './transition.ts';
 
-export const STATES = ['plan', 'implement', 'verify', 'decide', 'ready', 'waiting(pr)', 'merged', 'blocked', 'stuck', 'stuck(quota)', 'stuck(size)', 'dropped'];
+/** The one machine's states: new → implement → verify → merged, and the ends a unit can stop in. */
+export const STATES = ['implement', 'verify', 'ready', 'waiting(pr)', 'merged', 'blocked', 'stuck', 'stuck(quota)', 'stuck(size)', 'dropped'];
 const MAX = 200;
 
 /** The line to append to a unit's log, or the reason it is refused. */
 export function transitionLine(log: string, asked: string, askedTo: string, round: string, note: string, now = new Date()): { line: string } | { refused: string } {
+  const retired = [asked, askedTo].find((state) => RETIRED.has(state));
+  if (retired !== undefined) return { refused: `${retired} is retired (an old log's ${retired} reads as ${currentState(retired)}); one of new, ${STATES.join(', ')}` };
   const from = currentState(asked), to = currentState(askedTo);
   const last = transitions(log).at(-1);
   if (!STATES.includes(to)) return { refused: `unknown state ${to}; one of ${STATES.join(', ')}` };
@@ -32,8 +35,7 @@ export function transitionLine(log: string, asked: string, askedTo: string, roun
   if (last && STATES.includes(last.state) && from !== last.state) return { refused: `the unit is in ${last.state}, not ${from}` };
   const n = /^r(\d+)$/.exec(round)?.[1];
   if (n === undefined) return { refused: `round ${round} is not r<N>` };
-  const rewrite = from === 'decide' && n === '1' && (to === 'plan' || to === 'implement');
-  if (last && Number(n) < last.round && !rewrite) return { refused: `round r${n} is below the last round r${last.round}; only a rewrite (decide → plan or implement r1) starts over` };
+  if (last && Number(n) < last.round) return { refused: `round r${n} is below the last round r${last.round}` };
   let rest = note.trim();
   let state = to;
   if (to === 'merged') {

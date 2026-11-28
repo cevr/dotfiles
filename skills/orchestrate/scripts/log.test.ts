@@ -17,8 +17,7 @@ const unitDir = () => {
 test('the lines log.ts writes are the transitions timing.ts and status.ts read', () => {
   const dir = unitDir();
   for (const step of [
-    ['new', 'plan', 'r0', 'owner ask'],
-    ['plan', 'implement', 'r1', 'spec.md'],
+    ['new', 'implement', 'r1', 'owner ask'],
     ['implement', 'ready', 'r1', 'round-1-request.md ready'],
     ['ready', 'verify', 'r1', 'batch-1.md'],
     ['verify', 'implement', 'r2', 'round-1-findings.md changes'],
@@ -57,7 +56,7 @@ test('a session that still writes review is recorded as verify', () => {
   expect(bun('log.ts', dir, 'implement', 'review', 'r1', 'round-1-request.md').out).toContain('implement → verify r1');
   expect(bun('log.ts', dir, 'review', 'implement', 'r2', 'round-1-findings.md changes').out).toContain('verify → implement r2');
   expect(bun('log.ts', dir, 'implement', 'review', 'r2').out).toContain('implement → verify r2');
-  expect(bun('log.ts', dir, 'verify', 'decide', 'r2', 'round-2-findings.md accepted').code).toBe(0);
+  expect(bun('log.ts', dir, 'verify', 'merged', 'r2', 'abc1234 round-2-findings.md accepted').code).toBe(0);
   expect(readFileSync(join(dir, 'log.md'), 'utf8')).not.toContain('review');
 });
 
@@ -76,14 +75,7 @@ test("an older run's review and its separate verify both read as verify", () => 
   expect(bun('status.ts', join(dir, '..')).out).toContain('| auth | verify | 3 |');
   const [u] = JSON.parse(bun('timing.ts', join(dir, '..'), '--json').out);
   expect(u).toMatchObject({ verifyBounces: 2, time: { implement: 150, verify: 90 } });
-  expect(bun('log.ts', dir, 'review', 'decide', 'r3', 'round-3-findings.md accepted').out).toContain('verify → decide r3');
-});
-
-test('a rewrite at decide starts its rounds from 1 again', () => {
-  const dir = unitDir();
-  bun('log.ts', dir, 'new', 'verify', 'r3');
-  bun('log.ts', dir, 'verify', 'decide', 'r3', '3 failed rounds');
-  expect(bun('log.ts', dir, 'decide', 'implement', 'r1', 'rewrite on a new premise').code).toBe(0);
+  expect(bun('log.ts', dir, 'review', 'merged', 'r3', 'abc1234 round-3-findings.md accepted').out).toContain('verify → merged abc1234 r3');
 });
 
 test('a ready unit waits for its batch, is verified with it, and the timing names each wait', () => {
@@ -124,29 +116,29 @@ test('a conflict in the batch sends a ready unit back to implement as a merge ro
 
 test('a session that still writes integration-check is recorded as ready', () => {
   const dir = unitDir();
-  bun('log.ts', dir, 'new', 'decide', 'r1');
-  expect(bun('log.ts', dir, 'decide', 'integration-check', 'r1', 'main moved; merge with no conflict').out).toContain('decide → ready r1');
-  expect(bun('log.ts', dir, 'integration-check', 'decide', 'r1', 'merge-auth.log exit 0').code).toBe(0);
+  bun('log.ts', dir, 'new', 'verify', 'r1');
+  expect(bun('log.ts', dir, 'verify', 'integration-check', 'r1', 'main moved; merge with no conflict').out).toContain('verify → ready r1');
+  expect(bun('log.ts', dir, 'integration-check', 'verify', 'r1', 'merge-auth.log exit 0').code).toBe(0);
   const [u] = JSON.parse(bun('timing.ts', join(dir, '..'), '--json').out);
-  expect(Object.keys(u.time)).toEqual(['decide', 'ready']);
+  expect(Object.keys(u.time)).toEqual(['verify', 'ready']);
 });
 
 test('a unit too big for a round is stuck(size): logged, timed as stuck, and shown as such', () => {
   const dir = unitDir();
   bun('log.ts', dir, 'new', 'implement', 'r2');
   expect(bun('log.ts', dir, 'implement', 'stuck(size)', 'r2', 'third continuation').code).toBe(0);
-  expect(bun('log.ts', dir, 'stuck(size)', 'decide', 'r2', 're-plan into smaller units').code).toBe(0);
+  expect(bun('log.ts', dir, 'stuck(size)', 'implement', 'r2', 'split into smaller units').code).toBe(0);
   const [u] = JSON.parse(bun('timing.ts', join(dir, '..'), '--json').out);
   expect(Object.keys(u.time)).toEqual(['implement', 'stuck']);
-  bun('log.ts', dir, 'decide', 'stuck(size)', 'r2');
+  bun('log.ts', dir, 'implement', 'stuck(size)', 'r2');
   expect(bun('status.ts', join(dir, '..')).out).toContain('| auth | stuck(size) | 2 |');
 });
 
 test('--current moves from the current state, and writes nothing when the unit is already there in that round', () => {
   const dir = unitDir();
   const log = () => readFileSync(join(dir, 'log.md'), 'utf8').trim().split('\n').map((line) => line.slice(18));
-  expect(bun('log.ts', '--current', dir, 'plan', 'r1').code).toBe(0);
   expect(bun('log.ts', '--current', dir, 'implement', 'r1', 'spec.md').code).toBe(0);
+  expect(bun('log.ts', '--current', dir, 'implement', 'r1', 'spec.md').out).toBe('unchanged: the unit is in implement r1\n');
   // The orchestrator logged the move first: the plugin's line for it writes nothing.
   bun('log.ts', dir, 'implement', 'ready', 'r1', 'round-1-request.md');
   const again = bun('log.ts', '--current', dir, 'ready', 'r1', 'round-1-request.md ready');
@@ -156,8 +148,8 @@ test('--current moves from the current state, and writes nothing when the unit i
   expect(bun('log.ts', '--current', dir, 'implement', 'r2', 'round-1-findings.md').out).toBe('unchanged: the unit is in implement r2\n');
   // A late line for an older round is refused, as from the orchestrator.
   expect(bun('log.ts', '--current', dir, 'ready', 'r1').code).toBe(1);
-  expect(log()).toEqual(['new → plan r1', 'plan → implement r1 spec.md', 'implement → ready r1 round-1-request.md', 'ready → verify r1 batch-1.md', 'verify → implement r2 round-1-findings.md changes']);
-  expect(bun('log.ts', '--current', '/nonexistent/loop-probe-x', 'plan', 'r1').code).toBe(2);
+  expect(log()).toEqual(['new → implement r1 spec.md', 'implement → ready r1 round-1-request.md', 'ready → verify r1 batch-1.md', 'verify → implement r2 round-1-findings.md changes']);
+  expect(bun('log.ts', '--current', '/nonexistent/loop-probe-x', 'implement', 'r1').code).toBe(2);
 });
 
 test('a drop is a log.md line alone: no drops journal is written, even with the old ORCHESTRATE_DROPS set', () => {
@@ -167,8 +159,8 @@ test('a drop is a log.md line alone: no drops journal is written, even with the 
   const { OPENCODE_SESSION_ID: _, ...clean } = process.env;
   const logIn = (...args: string[]) =>
     Bun.spawnSync(['bun', join(here, 'log.ts'), ...args], { cwd: run, env: { ...clean, ORCHESTRATE_DROPS: journal, OPENCODE_SESSION_ID: 'ses_root' } }).exitCode;
-  expect(logIn('auth', 'new', 'decide', 'r1')).toBe(0);
-  expect(logIn('auth', 'decide', 'dropped', 'r1', 'superseded')).toBe(0);
+  expect(logIn('auth', 'new', 'verify', 'r1')).toBe(0);
+  expect(logIn('auth', 'verify', 'dropped', 'r1', 'superseded')).toBe(0);
   expect(existsSync(journal)).toBe(false);
-  expect(readFileSync(join(dir, 'log.md'), 'utf8').trim().split('\n').at(-1)).toMatch(/decide → dropped r1 superseded$/);
+  expect(readFileSync(join(dir, 'log.md'), 'utf8').trim().split('\n').at(-1)).toMatch(/verify → dropped r1 superseded$/);
 });
