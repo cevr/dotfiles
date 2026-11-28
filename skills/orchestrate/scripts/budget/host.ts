@@ -121,8 +121,8 @@ const ROLES: [RegExp, string][] = [
 ];
 
 // A role agent by its name, or its former one (`orchestrate-<role>`); the reviewer is the verifier's former name.
-const ROLE_AGENT: Record<string, string> = { planner: 'plan', implementor: 'implement', reviewer: 'verify', verifier: 'verify' };
-const roleAgent = (type: string) => /^(?:orchestrate-)?(planner|implementor|reviewer|verifier)$/.exec(type)?.[1];
+const ROLE_AGENT: Record<string, string> = { implementor: 'implement', reviewer: 'verify', verifier: 'verify' };
+const roleAgent = (type: string) => /^(?:orchestrate-)?(implementor|reviewer|verifier)$/.exec(type)?.[1];
 
 /**
  * An agent's kind: its type and the role its description names. A role agent

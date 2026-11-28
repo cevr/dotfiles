@@ -26,20 +26,19 @@ export type Agent = {
 };
 
 // `reviewer` is the verifier's former name: an older run's rounds read as the verify phase.
-const ROLE: Record<string, string> = { planner: 'plan', implementor: 'implement', reviewer: 'verify', verifier: 'verify' };
+const ROLE: Record<string, string> = { implementor: 'implement', reviewer: 'verify', verifier: 'verify' };
 
 /** The role an orchestrate worker was given: its role agent, the description's first word, or the first role its protocol prompt names. */
 export const namedRole = (description: string, prompt: string, type = '') => {
-  const word = /^(?:status:)?(?:orchestrate-)?(planner|implementor|reviewer|verifier)$/.exec(type)?.[1]
-    ?? /^(planner|implementor|reviewer|verifier)\b/i.exec(description.trim())?.[1]
-    ?? (prompt.includes('protocol.md') ? /\b(planner|implementor|reviewer|verifier)\b/i.exec(prompt)?.[1] : undefined);
+  const word = /^(?:status:)?(?:orchestrate-)?(implementor|reviewer|verifier)$/.exec(type)?.[1]
+    ?? /^(implementor|reviewer|verifier)\b/i.exec(description.trim())?.[1]
+    ?? (prompt.includes('protocol.md') ? /\b(implementor|reviewer|verifier)\b/i.exec(prompt)?.[1] : undefined);
   return word ? ROLE[word.toLowerCase()] : undefined;
 };
 
 // Any other agent's role comes from the Agent description and the first words of the prompt.
 export const roleOf = (head: string) =>
   /\breview|counsel|findings|\bverif/.test(head) ? 'verify'
-  : /\bplanner|\bplan\b|write spec/.test(head) && !/implement/.test(head) ? 'plan'
   : /implement|round[- ]?\d|\bfix|\bbuild|spec\.md/.test(head) ? 'implement'
   : /explore|search|research|read-only|investigat/.test(head) ? 'explore'
   : 'other';
@@ -120,7 +119,7 @@ export function codexAgent(text: string, id: string, since = 0): Agent | undefin
     }
     // A role agent (spawn_agent's agent_type, or a codex-bridge thread) opens its developer instructions with its role.
     if (d.type === 'response_item' && p.type === 'message' && p.role === 'developer' && !type) {
-      const role = /^You are the (planner|implementor|reviewer|verifier) of one orchestrate unit\./.exec(p.content?.[0]?.text ?? '')?.[1];
+      const role = /^You are the (implementor|reviewer|verifier) of one orchestrate unit\./.exec(p.content?.[0]?.text ?? '')?.[1];
       if (role) type = role;
     }
   }
@@ -169,7 +168,7 @@ export function claudeAgents(root: string, since: number): Agent[] {
 export type BridgeTag = { unit: string; round?: number };
 
 // A start's description begins like the hand-back line: `implementor auth r2`.
-const HANDBACK = /^(?:planner|implementor|reviewer|verifier)\s+(\S+)\s+r(\d+)\b/;
+const HANDBACK = /^(?:implementor|reviewer|verifier)\s+(\S+)\s+r(\d+)\b/;
 
 /**
  * The unit and round each codex-bridge thread's start named, by thread id: from each thread

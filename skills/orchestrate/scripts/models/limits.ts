@@ -107,9 +107,9 @@ export function sumLimits(limits: Limit[]): Limit {
   return { pct: limits.reduce((s, l) => s + l.pct, 0), ...(limits.length ? { ...all('low'), ...all('high'), ...all('own') } : {}) };
 }
 
-/** Whether a phase's outcome is a finished task: a plan whose unit merged, an accepted implementation, a verdict given. */
+/** Whether a phase's outcome is a finished task: an accepted implementation, a verdict given. */
 export const finished = (o: Outcome): boolean =>
-  o.phase === 'plan' ? o.fate === 'merged' : o.phase === 'implement' ? o.result === 'accepted' : o.phase === 'verify' ? ['accepted', 'changes', 'stuck'].includes(o.result) : false;
+  o.phase === 'implement' ? o.result === 'accepted' : o.phase === 'verify' ? ['accepted', 'changes', 'stuck'].includes(o.result) : false;
 
 const num = (x: number) => (x >= 10 ? x.toFixed(0) : x >= 1 ? x.toFixed(1) : x.toFixed(2));
 /** `2.1%` with its range `(1.6–2.6)` and the own week `+0.40% own week`. */
@@ -127,7 +127,7 @@ export type LimitRow = { phase: Phase; family: string; agents: number; tasks: nu
 export function limitRows(rows: { agent: { model: string; tokens: Tokens; min: number; role: string }; outcome?: Outcome }[], rates: Rates): LimitRow[] {
   const groups = new Map<string, typeof rows>();
   for (const r of rows) {
-    const phase = r.outcome?.phase ?? (['plan', 'implement', 'verify'].includes(r.agent.role) ? r.agent.role : undefined);
+    const phase = r.outcome?.phase ?? (['implement', 'verify'].includes(r.agent.role) ? r.agent.role : undefined);
     if (!phase || phase === 'decide') continue;
     const key = `${phase}\t${familyOf(r.agent.model)}`;
     groups.set(key, [...(groups.get(key) ?? []), r]);

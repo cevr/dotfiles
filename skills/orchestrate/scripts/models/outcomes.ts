@@ -11,15 +11,15 @@ import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Agent } from './sources.ts';
 
-export type Phase = 'plan' | 'implement' | 'verify' | 'decide';
+export type Phase = 'implement' | 'verify' | 'decide';
 export type Outcome = { phase: Phase; unit: string; round: number; result: string; fate: string };
 
 // `reviewer` is the verifier's former name. An older run also ran a separate check after
 // review, also named verifier, whose file is `round-N-verify.md` (`pass` or `fail`); both
 // read as the verify phase, and that file tells the older check apart (Join `check`).
-const ROLE: Record<string, Phase> = { planner: 'plan', implementor: 'implement', reviewer: 'verify', verifier: 'verify' };
+const ROLE: Record<string, Phase> = { implementor: 'implement', reviewer: 'verify', verifier: 'verify' };
 const CHECK_FILE = /^(?:round-\d+-verify|verify-\d+)\.md$/;
-const HAND_BACK = /\b(planner|implementor|reviewer|verifier) \S+ r(\d+): ([a-z()]+) (\S+\.md)/g;
+const HAND_BACK = /\b(implementor|reviewer|verifier) \S+ r(\d+): ([a-z()]+) (\S+\.md)/g;
 const UNIT_FILE = /((?:~|\/)[^\s'"`()<>\[\]]*?)\/(?:spec|state|blocked|round-(\d+)-(?:request|findings|verify))\.md/g;
 
 const home = (p: string) => resolve(p.replace(/^~(?=\/)/, homedir()));
@@ -74,7 +74,7 @@ export function joinUnit(a: Agent, final: string, find: (unit: string) => string
     return { phase: ROLE[h[1]], dir: handDir, unit: handUnit, round: Number(h[2]), own: h[3], ...(check ? { check } : {}) };
   }
   if (a.role === 'root') return undefined;
-  const phase: Phase | undefined = a.role === 'plan' || a.role === 'implement' || a.role === 'verify' ? a.role : undefined;
+  const phase: Phase | undefined = a.role === 'implement' || a.role === 'verify' ? a.role : undefined;
   if (!phase) return undefined;
   const rounds = [...a.prompt.matchAll(/round-(\d+)-/g), ...a.prompt.matchAll(/\bround[ -]?(\d+)\b/gi)].map((x) => Number(x[1]));
   const round = rounds.length ? Math.max(...rounds) : 1;
@@ -153,8 +153,7 @@ export function outcomeOf(j: Join, files = read): Outcome {
   const unit = j.unit.split('/').slice(-2).join('/');
   const fate = fateOf(files(join(j.unit, 'log.md')));
   const result =
-    j.phase === 'plan' ? fate
-    : j.phase === 'implement' ? (findings === 'accepted' && check === 'fail' ? 'failed check' : findings ?? 'no findings')
+    j.phase === 'implement' ? (findings === 'accepted' && check === 'fail' ? 'failed check' : findings ?? 'no findings')
     : j.check ? check ?? j.own ?? 'no file'
     : (findings ?? j.own) === 'accepted' && check === 'fail' ? 'escaped' : findings ?? j.own ?? 'no file';
   return { phase: j.phase, unit, round: j.round, result, fate };

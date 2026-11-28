@@ -5,22 +5,15 @@
 // come from the unit's verdict files and log. OpenCode's rounds (each subagent
 // start, and whether it started, latched or was denied) come from the orchestrate
 // mod's call log. Run it on each host: units and transcripts live where they ran.
-// `--experiment` prints only the finished planner A/B's view (models/experiment.ts): from
-// EXPERIMENT_SINCE the mod started half the planner units on Fable and half on Opus, until the owner
-// made Fable the planner (2026-11-12, the mod's `planner` option) and new starts stopped carrying an
-// arm. It reads the call-log lines that carry one, so the comparison stays readable: per arm, the
-// starts, tokens and cost per start, and the units' fates, counted from EXPERIMENT_SINCE unless
-// --since says otherwise. Fable's planner rows since then are in the main view, by phase and model.
-// Both views add the limit % of one account each agent spent (models/limits.ts), from the OpenCode
+// The view adds the limit % of one account each agent spent (models/limits.ts), from the OpenCode
 // pool's limit tally ($XDG_STATE_HOME/opencode-pool/limits.json, or --limits <file>, the output of
-// opencode/scripts/pool-limits.ts --json): per arm per plan, and per phase and model family per
+// opencode/scripts/pool-limits.ts --json): per phase and model family per
 // finished task, with the time and the finished share.
-// Usage: bun models.ts [--since 2026-10-17] [--json] [--no-opencode] [--experiment] [--limits <file>]
+// Usage: bun models.ts [--since 2026-10-17] [--json] [--no-opencode] [--limits <file>]
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { probe, serviceEndpoint } from '../../retro/scripts/mine/opencode.ts';
-import { armStats, EXPERIMENT_SINCE, experimentTable } from './models/experiment.ts';
 import { limitRows, limitTable, readRates } from './models/limits.ts';
 import { opencodeAgents, roundsOf, roundsTable, ROUNDS_HEADER } from './models/opencode.ts';
 import { joinUnits, outcomeOf, type Outcome, type Phase } from './models/outcomes.ts';
@@ -29,8 +22,7 @@ import { ROOTS, unitDirs } from './runs.ts';
 
 const args = process.argv.slice(2);
 const sinceAt = args.indexOf('--since');
-// The planner A/B's arms ran from EXPERIMENT_SINCE: its view counts no start before it unless --since says so.
-const since = sinceAt >= 0 ? Date.parse(args[sinceAt + 1]) : args.includes('--experiment') ? EXPERIMENT_SINCE : Date.now() - 7 * 86400e3;
+const since = sinceAt >= 0 ? Date.parse(args[sinceAt + 1]) : Date.now() - 7 * 86400e3;
 const json = args.includes('--json');
 // The pool's limit rates (models/limits.ts): the tally file it writes, or --limits <file> (pool-limits.ts --json's output).
 const limitsAt = args.indexOf('--limits');
@@ -74,18 +66,6 @@ for (const r of rows)
   if (r.agent.role === 'root' && units.has(r.agent.id))
     r.outcome = { phase: 'decide', unit: `${units.get(r.agent.id)!.size} units`, round: 0, result: `${merged.get(r.agent.id)?.size ?? 0} merged`, fate: '' };
 
-// The model experiment's arms (the mod's `experiment` option): starts, tokens and cost per start, and the units' fates.
-if (args.includes('--experiment')) {
-  const tokens = new Map(opencode.map((a) => [a.id, a.tokens]));
-  const minutes = new Map(opencode.map((a) => [a.id, a.min]));
-  const outcomes = rows.flatMap((r) => (r.outcome ? [r.outcome] : []));
-  for (const line of experimentTable(armStats(rounds, (child) => tokens.get(child), outcomes, { minutesOf: (child) => minutes.get(child), rates })))
-    console.log(line);
-  if (!Object.keys(rates).length) console.log('  (no limit rates: the pool has written no tally yet; pass --limits <pool-limits.ts --json output>)');
-  if (!opencode.length) console.log('  (no OpenCode service answered: tokens and cost are unjoined)');
-  process.exit(0);
-}
-
 if (json) {
   console.log(JSON.stringify(rows.map(({ agent: { prompt, final, ...a }, outcome }) => ({ ...a, outcome }))));
   process.exit(0);
@@ -111,7 +91,6 @@ for (const [key, xs] of group(agents, (a) => `${a.role}\t${label(a)}`)) {
 
 // One headline per phase, then every result's share.
 const HEADLINE: Record<Phase, (os: Outcome[]) => string> = {
-  plan: (os) => `units merged ${pct(os.filter((o) => o.result === 'merged').length, os.length)}`,
   implement: (os) => {
     const r1 = os.filter((o) => o.round === 1);
     return `r1 accepted ${pct(r1.filter((o) => o.result === 'accepted').length, r1.length)} (${r1.length}), all rounds ${pct(os.filter((o) => o.result === 'accepted').length, os.length)}`;
@@ -127,9 +106,9 @@ const HEADLINE: Record<Phase, (os: Outcome[]) => string> = {
   decide: (os) => `units ${os.reduce((s, o) => s + parseInt(o.unit), 0)}, merged ${os.reduce((s, o) => s + parseInt(o.result), 0)}`,
 };
 const joined = rows.filter((r) => r.outcome);
-const workers = agents.filter((a) => ['plan', 'implement', 'verify'].includes(a.role));
+const workers = agents.filter((a) => ['implement', 'verify'].includes(a.role));
 const joinedWorkers = new Set(joined.filter((r) => workers.includes(r.agent)).map((r) => r.agent)).size;
-console.log(`\nOutcome: phase      model                 n   headline; results   (n = unit rounds; joined ${joinedWorkers} of ${workers.length} plan, implement and verify agents to a unit)`);
+console.log(`\nOutcome: phase      model                 n   headline; results   (n = unit rounds; joined ${joinedWorkers} of ${workers.length} implement and verify agents to a unit)`);
 for (const [key, rs] of group(joined, (r) => `${r.outcome!.phase}\t${label(r.agent)}`)) {
   const [phase, model] = key.split('\t') as [Phase, string];
   // One result per unit and round: a round that took several agents of one model counts once.

@@ -165,11 +165,11 @@ test("a worker that ran a protocol role tunes as that role's agent", () => {
   expect(workerKind('status:worker', 'Read protocol.md. You are the implementor of auth, round 1.')).toBe('implementor');
   expect(workerKind('orchestrate-worker', '')).toBe('worker');
   expect(workerKind('status:verifier', '')).toBe('verifier');
-  expect(workerKind('planner', '')).toBe('planner');
+  expect(workerKind('implementor', '')).toBe('implementor');
   // A role agent's former name is orchestrate-<role>; the reviewer is the verifier's.
   expect(workerKind('status:orchestrate-verifier', '')).toBe('verifier');
   expect(workerKind('status:orchestrate-implementor', '')).toBe('implementor');
-  expect(workerKind('orchestrate-planner', '')).toBe('planner');
+  expect(workerKind('orchestrate-implementor', '')).toBe('implementor');
   expect(workerKind('status:orchestrate-reviewer', '')).toBe('verifier');
   expect(workerKind('orchestrate-reviewer', '')).toBe('verifier');
   expect(workerKind('status:orchestrate-worker', 'Read protocol.md. You are the verifier of auth, round 2.')).toBe('verifier');

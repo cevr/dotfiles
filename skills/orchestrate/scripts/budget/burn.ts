@@ -97,13 +97,12 @@ const sessionOf = (file: string): string =>
 // The role agents dropped their orchestrate- prefix; the reviewer is the verifier's former name.
 const RENAMED: Record<string, string> = {
   'orchestrate-worker': 'worker',
-  'orchestrate-planner': 'planner',
   'orchestrate-implementor': 'implementor',
   'orchestrate-verifier': 'verifier',
   'orchestrate-reviewer': 'verifier',
 };
 // The role agents' kinds, which run at the worker's window until tuned.
-const ROLE_KINDS = ['planner', 'implementor', 'verifier'];
+const ROLE_KINDS = ['implementor', 'verifier'];
 const current = (kind: string): string => RENAMED[kind] ?? kind;
 /**
  * An agent's kind: its type, without the status mod's `status:` prefix, and
@@ -114,7 +113,7 @@ const current = (kind: string): string => RENAMED[kind] ?? kind;
 export function workerKind(type: string | undefined, prompt: string): string {
   const kind = current(type?.replace(/^status:/, '') || 'agent');
   if (kind !== 'worker' || !prompt.includes('protocol.md')) return kind;
-  const role = /\b(planner|implementor|reviewer|verifier)\b/i.exec(prompt)?.[1]?.toLowerCase();
+  const role = /\b(implementor|reviewer|verifier)\b/i.exec(prompt)?.[1]?.toLowerCase();
   return role ? (role === 'reviewer' ? 'verifier' : role) : kind;
 }
 
@@ -516,8 +515,8 @@ export const ceilingOf = (env = process.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW): nu
 // compaction, so a tuned 120k window, which compacts at about 87k, ended
 // fresh workers before their first edit.
 //
-// The planner, the implementor and the verifier run at ROLE_MAX. Each holds
-// the plan or spec, the code it reads and the output of what it runs (a red
+// The implementor and the verifier run at ROLE_MAX. Each holds
+// the spec, the code it reads and the output of what it runs (a red
 // check, mutants, a gate) in one context: at WORKER_MAX, more than half of
 // each compacted, most within minutes, and handed off to a fresh agent that
 // read everything again. That costs the run more wall time than the replay's
@@ -530,7 +529,6 @@ export const ROLE_MAX = 400e3;
 export const PINNED: Record<string, number> = {
   root: 400e3,
   ...Object.fromEntries(ROLES.map((kind) => [kind, WORKER_MAX])),
-  planner: ROLE_MAX,
   implementor: ROLE_MAX,
   verifier: ROLE_MAX,
 };

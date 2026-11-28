@@ -9,7 +9,7 @@ import { costOf } from './prices.ts';
 import { namedRole, roleOf, type Agent } from './sources.ts';
 
 // A start's description begins like the hand-back line: `implementor auth r2`.
-const DESCRIBED = /^(?:planner|implementor|reviewer|verifier)\s+(\S+)\s+r(\d+)\b/;
+const DESCRIBED = /^(?:implementor|reviewer|verifier)\s+(\S+)\s+r(\d+)\b/;
 
 const textOf = (m: any) =>
   typeof m?.text === 'string' ? m.text : (m?.content ?? []).filter((c: any) => c?.type === 'text').map((c: any) => c.text ?? '').join(' ');
@@ -94,7 +94,6 @@ export type Round = {
   child?: string;
   why?: string;
   ran?: string; // the model id it ran on, as models/prices.ts keys it (`claude-opus-5-5`)
-  experiment?: { arm: 'trial' | 'control'; model: string; fellBack?: string }; // its arm of the planner A/B (2026-11-10 to 2026-11-12); later lines carry none
 };
 
 // `anthropic/claude-opus-5-5#medium` → `opus-5-5@medium`, as the models table spells it.
@@ -117,13 +116,9 @@ export function roundsOf(text: string, since = 0): Round[] {
     const at = Date.parse(d.at ?? '');
     if (!(at >= since) || typeof d.callID !== 'string') continue;
     if (d.kind === 'call') {
-      // Only a new planner start of the A/B carries an arm; a follow-up never does, nor a line since it ended.
-      const e = d.experiment;
-      const arm = e?.arm === 'trial' || e?.arm === 'control' ? { arm: e.arm, model: String(e.model ?? ''), ...(e.fellBack ? { fellBack: String(e.fellBack) } : {}) } : undefined;
       const ran = typeof d.model === 'string' ? d.model.replace(/^[\w-]+\//, '').split('#')[0] : undefined;
       rounds.set(d.callID, {
         ...(ran ? { ran } : {}),
-        ...(arm ? { experiment: arm } : {}),
         at,
         parent: d.sessionID,
         callID: d.callID,
