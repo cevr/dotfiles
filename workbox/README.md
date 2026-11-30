@@ -38,7 +38,7 @@ is a Syncthing copy of the Mac's base and can lag.
 The base box must already have Bun and the Bun CLIs in `~/.bun` (Sideshow,
 Hunk, Codex), Claude, MongoDB, Redis, Syncthing, Tailscale, and the Bite
 repository; on the Hetzner box they come with the synced home. The bootstrap
-installs the workbox shell and scripts, herdr-core (`hc`) when it is missing,
+installs the workbox shell and scripts,
 Sideshow, agent settings, S3 backups, security updates, the Tailscale SSH
 service, and swap protection. It configures `systemd-resolved` with public
 fallback servers. It protects Tailscale, the DNS resolver, and the Tailscale SSH
@@ -49,7 +49,7 @@ reclaim them. It raises the inotify limits to 4194304 watches and 1024
 instances (`systemd/sysctl.d/90-inotify.conf`, which the Hetzner box's
 `provision.sh sysctl` installs too): the Bite lab's standby keepers watch each
 file, about 286,000 each. `--check` warns when a live value is below the
-file's. It starts the herdr-core core at boot. The legacy box still uses the
+file's. The legacy box still uses the
 OpenCode user service; the new box uses the protected system unit after the
 client integration is active. It
 uses `/workspaces/.cache/turbo` as a local Turbo cache.
@@ -130,31 +130,10 @@ bounded tests. Each call opens a new user scope with its own hard cap
 See the [host contract](../linux/hetzner-workbox/README.md#layout-scratch-caches-run-families-free-space)
 for limits and exit codes. The default OpenCode shell adapter is separate.
 
-## Terminals: herdr-core
+## OpenCode at boot
 
-herdr-core (`hc`, herdr.dev/core) holds the workbox's terminals. Its core
-(`herdr-core serve`) runs in a transient user unit that hc makes itself,
-`hc-serve-<hash>.service` in `app.slice`, with `OOMPolicy=continue` and
-`KillMode=process`: the core keeps running when the kernel kills a terminal's
-program for memory, and each terminal's holder (`herdr-core hold`, in its own
-`hc-hold-<hash>.service`) keeps its program running through a core restart.
-Linger is on, so the core outlives every login.
-
-A transient unit is gone after a reboot. `hc-core.service`, a oneshot enabled at
-`default.target`, runs `hc server start` at boot; hc moves the core into its own
-unit and the oneshot exits, so the core never lives in `hc-core.service`'s
-cgroup. Kept terminals (`hc keep`) come back as shells. `hc server start` leaves
-a running core alone, so starting the unit again is safe. Update hc with
-`hc update`; terminals keep running.
-
-Reach it with `ssh -t bite-workbox hc` (hc's picker, any client), or from the
-Mac with `--on workbox` and addresses such as `workbox/t7` once
-`hc machine add bite-workbox --name workbox` has run there.
-
-`opencode.service`, also a oneshot at `default.target`, runs
+`opencode.service`, a oneshot at `default.target`, runs
 `opencode service start` at boot; the server moves itself into its own scope.
-
-`herdr-config.toml` is the Mac's herdr config (`install.sh` links it).
 
 ## Timers
 

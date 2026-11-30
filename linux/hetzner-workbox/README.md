@@ -7,8 +7,7 @@ measured facts: `hetzner-move/plan.md` in the orchestrator's scratch. The move
 itself: [RUNBOOK.md](RUNBOOK.md).
 
 The paths stay the same, so nothing else changes: the user `exedev` (uid
-1000), its home `/home/exedev`, `/workspaces`, the hostname `bite-cristian`
-(herdr-core's core name), and ssh on the Tailscale address, port 2222, with the
+1000), its home `/home/exedev`, `/workspaces`, the hostname `bite-cristian`, and ssh on the Tailscale address, port 2222, with the
 exe box's host key.
 
 | File | Purpose |
@@ -22,7 +21,7 @@ exe box's host key.
 | `backup.sh`, `btrbk.conf`, `systemd/hetzner-backup.*` | Nightly btrbk snapshots, sent encrypted to a Storage Box |
 | `firewall.nft`, `systemd/hetzner-workbox-firewall.service` | Inbound: Tailscale, ICMP, ssh 22; nothing else |
 | `check.sh` | After each step: raid1, the subvolume mounts, md arrays, fstab, reflinks, firewall, sshd, backup timer |
-| `authorized_keys` | The Mac's key and herdr-mobile's (public keys) |
+| `authorized_keys` | The Mac's key (public) |
 | `test.sh` | On loop devices in a Linux VM, as root (Ubuntu 24.04 on Lima `wbnoble`, newer Linux regression on `wbtest`) |
 
 ## Disks

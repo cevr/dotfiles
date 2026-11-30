@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copies the exe workbox to the Hetzner box over Tailscale. Run on the exe box,
-# as root (sudo), from a terminal that outlives your ssh session (hc, tmux).
+# as root (sudo), from a terminal that outlives your ssh session (a Rex pane, tmux).
 #
 #   sync.sh [--dry-run] pass N    btrfs send of every subvolume under
 #                                 HB_SYNC_SUBVOLS: pass 1 while everything runs,

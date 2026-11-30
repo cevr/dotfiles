@@ -38,6 +38,3 @@ required = true
 enabled = false
 EOF
 sudo -n install -D -m 644 "$codex_system_config" /etc/codex/config.toml
-
-"$dotfiles_dir/claude/install-herdr-hook.sh"
-"$HOME/.local/bin/herdr" integration install codex

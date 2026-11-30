@@ -456,8 +456,8 @@ HB_EXTRA_KEYS=$(cat "$work/id_test.pub") bash "$here/provision.sh" user keys pac
 HB_EXTRA_KEYS=$(cat "$work/id_test.pub") bash "$here/provision.sh" user keys packages storage sshd upgrades sysctl > "$work/prov-2.log" ||
     { cat "$work/prov-2.log"; fail "provision.sh rerun"; }
 grep -E '^==> (installed|installing|user |make |remove |limit |join |owner |mode )' "$work/prov-2.log" && fail "provision.sh's rerun changed something"
-grep -q 'authorized_keys: 0 added, 3 in all' "$work/prov-2.log" || { cat "$work/prov-2.log"; fail "authorized_keys"; }
-pass "provision.sh rerun changes nothing; authorized_keys holds the Mac, herdr-mobile and the extra key"
+grep -q 'authorized_keys: 0 added, 2 in all' "$work/prov-2.log" || { cat "$work/prov-2.log"; fail "authorized_keys"; }
+pass "provision.sh rerun changes nothing; authorized_keys holds the Mac and the extra key"
 [[ $(id -u "$user") == "$uid" && $(stat -c %U "$T/home/$user") == "$user" && $(stat -c %U "$T/workspaces") == "$user" ]] || fail "user, home, /workspaces"
 loginctl show-user "$user" -p Linger | grep -q yes || fail "linger"
 out=$(ssh -p 2299 -i "$work/id_test" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no \

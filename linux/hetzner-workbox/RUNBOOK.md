@@ -125,7 +125,7 @@ From that same trusted channel, pin the destination's SSH host key in
 
 ## 3. Pass 1, while everything runs (hours)
 
-From an hc terminal on the exe box (the copy outlives an ssh session there):
+From a terminal on the exe box that outlives an ssh session (a Rex pane or tmux):
 
 ```sh
 # Pin source: exe and new host deployment records; see [Host identity](#host-identity).
@@ -159,17 +159,16 @@ sudo env WORKBOX_EXPECT_MACHINE_ID='<source-machine-id-from-deployment-record>' 
 
 ## 4. The window (about an hour)
 
-Run from plain ssh shells (`ssh bite-workbox`, `ssh root@NEW`), not from an hc
-terminal that is about to stop.
+Run from plain ssh shells (`ssh bite-workbox`, `ssh root@NEW`), not from a
+terminal on the exe box that is about to stop.
 
 1. **Tell the runs** (Ergo, Bite, vperf2): pause at a safe point, commit and
    push, and say so. Wait for each.
-2. **Note the terminals**: `hc ls` on the exe box lists the terminals; note each
-   OpenCode one's session id (`opencode session list`, or the pane's title).
+2. **Note the terminals**: note each OpenCode terminal's session id (`opencode session list`, or the pane's title).
    The sessions live in the home and come along; the terminals do not.
 3. **Stop the writers on the exe box**: `systemctl --user stop opencode.service
-   hc-core.service sideshow.service film-lab.service t3code.service
-   teamclaude.service sh.executor.daemon.service`, `hc server stop`,
+   sideshow.service film-lab.service t3code.service
+   teamclaude.service sh.executor.daemon.service`,
    `sudo systemctl stop syncthing@exedev mongod redis-server`. On the new box:
    `systemctl stop mongod redis-server`.
 4. **Final copy** (minutes: only what changed since pass 1):
@@ -233,7 +232,7 @@ terminal that is about to stop.
    limited subvolume at this boot (`systemctl status
    hetzner-workbox-storage.service`: exited 0), and the first builds fill them.
 6. **Move the Tailscale name and address**, so the alias `bite-workbox`
-   (`HostName 100.88.97.119` in `~/.ssh/config`) and the phone's Herdr host
+   (`HostName 100.88.97.119` in `~/.ssh/config`) and the phone's workbox host
    keep working:
    1. exe box: `sudo tailscale set --hostname=bite-cristian-exe`;
    2. admin console, Machines: on the exe node, Edit IPv4 to a free address;
@@ -243,7 +242,7 @@ terminal that is about to stop.
       the Mac `ssh bite-workbox hostname` prints `bite-cristian`, with no host
       key warning (the key came along).
    If the console refuses the address, set `HostName NEWTS` for `bite-workbox`
-   in `~/.ssh/config` instead, and the phone's Herdr host likewise.
+   in `~/.ssh/config` instead, and the phone's workbox host likewise.
 7. **Bootstrap**: on the new box after the address moves, from the `exedev`
    login (alias `bite-workbox`) and the checkout in the transferred home:
 
@@ -266,7 +265,7 @@ terminal that is about to stop.
    `mv ~/.config/systemd/user/ergo.slice ~/.config/systemd/user/ergo.slice.exe && systemctl --user daemon-reload`;
    `systemctl --user show -p FragmentPath ergo.slice` then names
    `/etc/systemd/user/ergo.slice`.
-8. **Services**: `systemctl --user enable --now hc-core.service sideshow.service
+8. **Services**: `systemctl --user enable --now sideshow.service
    film-lab.service t3code.service teamclaude.service sh.executor.daemon.service`,
    `systemctl --user start opencode.service`, `sudo systemctl enable --now
    syncthing@exedev`. The read-only `workbox-check` needs no pin and must pass.
@@ -278,14 +277,9 @@ terminal that is about to stop.
    in `~/.config/systemd/user/film-lab.service.d/` set `FILM_LAB_HOSTS` to the
    ts.net name and the Tailscale address, `systemctl --user daemon-reload`,
    restart film-lab.
-10. **hc on the Mac**: `hc machine rm workbox`, then
-    `hc machine add bite-workbox --name workbox` (through the alias, never the
-    exe proxy: through it the login has no XDG_RUNTIME_DIR and hc starts a
-    second, empty core). `hc machine ls` lists `workbox`; `hc exec --on
-    workbox hc ls` lists its terminals.
-11. **The 5 OpenCode sessions**: in hc on the new box, one terminal each,
+10. **The 5 OpenCode sessions**: in Rex on the new box, one terminal each,
     `opencode -s <id>` with the ids from step 2.
-12. **Tell the runs** to resume, with the new box's facts (same paths, same
+11. **Tell the runs** to resume, with the new box's facts (same paths, same
     alias, 32 threads, 128 GB), and: the Bite run's working area is now
     `/runs/vperf2`, still reached as `/tmp/vperf2` (a link made at each boot;
     durable, 40G for all of `/runs`, never cleaned; the rest of `/tmp` is

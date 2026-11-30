@@ -7,7 +7,7 @@
 #   host       hostname bite-cristian
 #   user       exedev, uid 1000, the home and /workspaces owned by it, sudo
 #              without a password (as on exe.dev), linger
-#   keys       the Mac key and the herdr-mobile key (authorized_keys here),
+#   keys       the Mac key (authorized_keys here),
 #              plus HB_EXTRA_KEYS (one key per line: sync.sh's key)
 #   packages   the exe box's base: apt repos for Tailscale, MongoDB 8.0 and gh,
 #              then HB_PACKAGES

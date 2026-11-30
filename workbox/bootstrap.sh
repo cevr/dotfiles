@@ -52,23 +52,6 @@ check_timer() {
   systemctl --user show "$1" -p NextElapseUSecRealtime -p NextElapseUSecMonotonic --value | grep -q '[1-9]'
 }
 
-# Inspect the existing core without `hc server status`, which auto-starts it.
-check_hc() {
-  hc_unit=$(systemctl --user list-units --type=service --state=running --no-legend --plain 'hc-serve-*.service' | awk 'NR == 1 { print $1 }')
-  case "$hc_unit" in
-    hc-serve-*.service) ;;
-    *) return 1 ;;
-  esac
-  hc_pid=$(systemctl --user show "$hc_unit" -p MainPID --value)
-  case "$hc_pid" in ''|0|*[!0-9]*) return 1 ;; esac
-  hc_exe=$(readlink "/proc/$hc_pid/exe")
-  hc_release=$("$hc_exe" --version)
-  printf '%s' "${hc_release##* }" |
-    jq -eRs '(split("-")[0] | split(".") | map(tonumber? // 0)) >= [0, 1, 21]' >/dev/null
-  test "$(loginctl show-user "$(id -u)" -p Linger --value)" = yes
-  systemctl --user is-enabled --quiet hc-core.service
-  test "$(systemctl --user show "$hc_unit" -p OOMPolicy --value)" = continue
-}
 
 # Warns, without failing, when a live kernel value is below its sysctl.d file's:
 # the limits hold only after `sysctl -p` or a reboot.
@@ -120,11 +103,10 @@ check_shell_files() {
 }
 
 check_mode() {
-  for command in btrfs bun curl git hc hunk jq mongosh node redis-cli sideshow sqlite3 syncthing tailscale work workbox-rift-storage workrift zsh; do
+  for command in btrfs bun curl git hunk jq mongosh node redis-cli sideshow sqlite3 syncthing tailscale work workbox-rift-storage workrift zsh; do
     check_command "$command"
   done
 
-  check_hc
   check_shell_files
   systemctl --user is-active --quiet sideshow.service
   # On a new box the protected system unit is activated with shell-cgroup-cap.
@@ -216,12 +198,6 @@ install -m 600 "$workbox_dir/backup.env" "$HOME/.config/bite-workbox/backup.env"
 "$local_bin_dir/workbox-rift-storage" --apply
 "$local_bin_dir/install-node"
 
-# herdr-core (hc) holds the terminals. Its installer (herdr.dev/core) puts hc
-# and herdr-core in ~/.local/bin. It runs only when hc is missing, so a running
-# core is never touched; `hc update` updates it in place.
-if [ ! -x "$local_bin_dir/hc" ] && ! command -v hc >/dev/null 2>&1; then
-  curl -fsSL --connect-timeout 20 --max-time 300 --retry 3 https://releases.herdr.dev/core/install.sh | sh
-fi
 
 # `workrift init <repository> /workspaces/bite` creates the Bite base and gives it
 # its .env link and warm step (workrift's table); a base made before gets them here.
@@ -318,10 +294,8 @@ sudo systemctl enable --now \
 sudo systemctl restart bite-workbox-sshd.service
 # shellcheck disable=SC2086 # one word per timer
 systemctl --user enable --now sideshow.service $user_timers
-# hc-core.service brings the core back at boot; starting it now leaves a
-# running core alone (`hc server start` keeps its pid). The OpenCode unit only
-# needs to be enabled: the service may already run, started by hand or by daily.
-systemctl --user enable --now hc-core.service
+# The OpenCode unit only needs to be enabled: the service may already run,
+# started by hand or by daily.
 if [ ! -e /etc/hetzner-workbox/host-identity.env ]; then
   systemctl --user enable opencode.service
 fi

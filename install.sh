@@ -50,15 +50,10 @@ ln -sf "$DOTFILES_DIR/pure" ~/.zsh/pure
 mkdir -p ~/.config/lazygit
 ln -sf "$DOTFILES_DIR/lazygit.yml" ~/.config/lazygit/config.yml
 
-# Herdr (same config as the workbox)
-mkdir -p ~/.config/herdr
-ln -sf "$DOTFILES_DIR/workbox/herdr-config.toml" ~/.config/herdr/config.toml
-
 # Claude settings (TeamClaude manages the account pool)
 mkdir -p ~/.claude ~/.config
 ln -sfn "$DOTFILES_DIR/claude/settings.json" ~/.claude/settings.json
 ln -sfn "$DOTFILES_DIR/agents" ~/.claude/agents
-"$DOTFILES_DIR/claude/install-herdr-hook.sh"
 
 # Orchestrate budget settings (shared with the workbox)
 mkdir -p ~/.config/orchestrate
