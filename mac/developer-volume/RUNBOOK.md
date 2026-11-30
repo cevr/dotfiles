@@ -26,7 +26,7 @@ You run every step yourself, in a plain Ghostty window outside Rex: the copy nee
 | 1 | During an ordinary work day before the window (Friday is fine), take the fseventsd baseline: `$D/check.sh --baseline`. One was taken 2026-11-13, ending 16:22Z: 23.19 CPU s over 300 s (measured). | 5 min |
 | 2 | Free space: `rift gc` in each repo with rifts (it empties `.rifts/*/.trash`), then `df -h /System/Volumes/Data`. Go on only with **90 GiB or more** free. If it is still short, empty the macOS Trash or remove build output. | 5 to 30 min (guess) |
 | 3 | Note the sessions, while the OpenCode service still runs: each OpenCode TUI's session id (`opencode session list`, or the pane's title). | 2 min |
-| 4 | Quit the agents: end every Claude Code, Codex and OpenCode session, then `opencode service stop` (its kernel workers and wake jobs stop with it). | 2 min |
+| 4 | Quit the agents: quit Rex with its OpenCode panes still open (each TUI ends on the hangup and keeps its resume record; quitting a TUI by hand clears it), end every Claude Code and Codex session, then `opencode service stop` (its kernel workers and wake jobs stop with it). | 2 min |
 | 5 | Quit editors and dev servers, and close the terminals that run inside `~/Developer`. | 1 min |
 | 6 | `brew services stop syncthing` (it syncs `~/Developer/personal/dotfiles`; a folder that vanishes mid-copy must not sync to the workbox). | 1 min |
 | 7 | Open a new Ghostty window, `cd ~`, and boot out the launch agents that refer to `~/Developer` in their plist or script (today: the four `bun.cron.opencode-wake-*` jobs, whose scripts import `cmd/wake/backstop.ts`, and `com.cvr.claude-daily`, `com.cvr.cull-transcript-images`, `com.cvr.transcript-archive`, `com.cvr.upstreams-scan`): `$D/migrate.sh bootout`. It records them in `~/.local/state/developer-volume/agents-booted-out.tsv`. | 1 min |
@@ -34,7 +34,7 @@ You run every step yourself, in a plain Ghostty window outside Rex: the copy nee
 | 9 | `$D/migrate.sh`. It asks for your password once. It refuses while anything uses `~/Developer` or a launch agent is due within 6 h (`DEVELOPER_MIGRATE_HOURS`), and prints what to quit. Keep the Mac on power; it runs under `caffeinate`. | 1.5 to 3 h (guess; below) |
 | 10 | Read the after check `migrate.sh` prints (it runs `check.sh`, step "After"). | 6 min |
 | 11 | Start again: `$D/migrate.sh bootstrap`, `brew services start syncthing`, `opencode service start`. Then `rift gc` once more: it drops rift's rows for the trash that stayed behind. | 3 min |
-| 12 | Reopen the sessions. The service is up again. Open each session step 3 noted (`opencode --session <id>`) in its own terminal. | 5 min (guess) |
+| 12 | Reopen the sessions. The service is up again. Start Rex: it resumes each OpenCode TUI that reported how (`opencode -s <root>`, OSC 7577). Open any session step 3 noted that did not come back (`opencode --session <id>`) in its own terminal. | 5 min (guess) |
 | 13 | After a day of work, empty the macOS Trash (the old tree and the old caches are there). | |
 
 Step 9, where the time goes (guess, from the sizes above: the `du` of the main checkouts took 36 s, the `du` of the rifts with their trash 15 min):
