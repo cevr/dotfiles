@@ -29,7 +29,6 @@ space with the startup volumes (elastic, no quota): it adds no capacity.
 1. On an ordinary work day, take the fseventsd baseline: `~/Developer/personal/dotfiles/mac/developer-volume/check.sh --baseline` (5 minutes).
 2. Run `migrate.sh preflight` and quit what it lists. Today that is:
    - the OpenCode service: `opencode service stop` (its kernel workers and jobs stop with it), and every OpenCode TUI;
-   - herdr: `herdr server stop` (its panes run inside `~/Developer`);
    - Syncthing, which syncs `~/Developer/personal/dotfiles`: `brew services stop syncthing`;
    - each loaded launch agent whose plist or script refers to `~/Developer` (the OpenCode wake jobs import `cmd/wake/backstop.ts`): `migrate.sh bootout` boots them out and records them, `migrate.sh bootstrap` loads the same plists again afterwards;
    - editors, dev servers, Claude Code and Codex sessions, and shells inside `~/Developer`.
@@ -51,7 +50,7 @@ The script:
 6. Verifies the new tree against the old one and stops on any difference.
 7. Moves the caches (and, with `--with-transcripts`, the agent state) onto the volume behind symlinks.
 8. Moves the old tree and the old caches to `~/.Trash`. Empty the Trash to reclaim the space.
-9. Runs `check.sh` and prints what to start again: `migrate.sh bootstrap`, `opencode service start`, `herdr`, `brew services start syncthing`, then `rift gc`.
+9. Runs `check.sh` and prints what to start again: `migrate.sh bootstrap`, `opencode service start`, `brew services start syncthing`, then `rift gc`.
 
 See `RUNBOOK.md` for the timed, ordered run.
 

@@ -108,9 +108,6 @@ export const register: Register = on => {
       name: 'pool',
       description: 'Show the rate-limit outlook, the accounts, agents and orchestrate runs; `project <name>` names this session\'s project',
     })
-    // The budget counts each session's cost against its project, named after
-    // its herdr workspace unless `/pool project <name>` says otherwise.
-    void $.process.run(sh(`PATH="$HOME/.bun/bin:$PATH" bun ${SCRIPTS}/budget/label.ts`), { timeoutMs: 10e3 })
     void refresh($)
     $.clock.every(EVERY_MS, () => void refresh($))
     tune($)

@@ -150,7 +150,7 @@ test('`/pool project <name>` names the session\'s project', async ($, on) => {
   on('session.start', (_, e) => ({ cwd: e.cwd }))
 
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
-  expect(runs.some(script => script.includes('label.ts') && !script.includes('--set'))).toBe(true)
+  expect(runs.some(script => script.includes('label.ts'))).toBe(false)
   const result = await $.command.run({
     command: 'pool',
     args: 'project hymnal',

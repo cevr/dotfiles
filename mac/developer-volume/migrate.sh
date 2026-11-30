@@ -175,11 +175,9 @@ hint() {
         *' serve --service'*) printf 'the OpenCode service: opencode service stop' ;;
         */mods/kernel/worker/*) printf 'an OpenCode kernel worker: it stops with opencode service stop' ;;
         */cmd/wake/job.ts*) printf 'an OpenCode job: let it end, or opencode service stop' ;;
-        *herdr*) printf 'herdr (its panes run inside): herdr server stop' ;;
         *syncthing*) printf 'Syncthing: brew services stop syncthing' ;;
         *opencode*) printf 'an OpenCode TUI or session: quit it' ;;
         *) case $1 in
-            *herdr*) printf 'herdr (its panes run inside): herdr server stop' ;;
             *) printf 'quit it (editor, agent, dev server, shell inside)' ;;
         esac ;;
     esac
@@ -295,7 +293,7 @@ require_idle() {
 # What to start again once the tree is on the volume.
 restart_steps() {
     say 'Start again what you quit:'
-    printf '  ~/Developer/personal/dotfiles/mac/developer-volume/migrate.sh bootstrap\n  opencode service start\n  herdr\n'
+    printf '  ~/Developer/personal/dotfiles/mac/developer-volume/migrate.sh bootstrap\n  opencode service start\n'
     if [[ -f $syncthing_config ]] && ! pgrep -x syncthing >/dev/null &&
         grep -qF "path=\"$dev/" "$syncthing_config"; then printf '  brew services start syncthing\n'; fi
     printf '  rift gc   (clears rift'\''s list of the trash that stayed behind)\n'

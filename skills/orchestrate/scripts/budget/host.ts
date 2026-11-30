@@ -12,7 +12,7 @@
 // transcript's read offset and tallies, so a run reads only appended bytes. A
 // run stops reading after --deadline-ms and the next run goes on from there.
 //
-// A session's project is its label (label.ts, from its herdr workspace), else
+// A session's project is its label (label.ts, set by `/pool project`), else
 // its orchestrate run, else its repository. A subagent takes its session's.
 
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, statSync, writeFileSync } from 'node:fs';
