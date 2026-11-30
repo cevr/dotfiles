@@ -43,7 +43,7 @@ Run every loop pass beside the standard sweeps (architecture areas, package revi
 
 How to drive changed behavior in the real product, and what shows the state behind what rendered.
 
-- Drive: `bun run live up <preset> --prompt <file>`, keys through `herdr pane send-text`.
+- Drive: `bun run live up <preset> --prompt <file>`, keys through `pilotty key`.
 - State: `bun run live status` prints the stored messages and the session tree.
 - Stop: `bun run live down`.
 
