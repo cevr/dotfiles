@@ -121,7 +121,7 @@ lists `cpu memory pids`); nothing needs either. The installed delegation
 drop-in (`systemd/slices/system/user@.service.d/40-workbox-delegate.conf`)
 takes effect only when `user@1000.service` next starts, which stops every user
 service including OpenCode: a boot, the owner's call. The service places itself
-in `app.slice` (`opencode/mods/update/placement.ts`), so `opencodecontrol.slice`'s
+in `app.slice` (`cevr/mods:mods/update/placement.ts`), so `opencodecontrol.slice`'s
 floors cover it only once it places itself there.
 
 Use `workbox-run bite-work -- bun test` (or another family or `default`) for

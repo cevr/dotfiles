@@ -9,7 +9,7 @@
 # It then writes the release `claude --version` reports, when it reads strictly as
 # major.minor.patch, to $XDG_STATE_HOME/claude-daily/version (default ~/.local/state).
 # The OpenCode launcher exports it as CLAUDE_CODE_INSTALLED_VERSION
-# (opencode/mods/update/filestore/launcher.ts), so the Anthropic auth plugin reports
+# (cevr/mods:mods/update/filestore/launcher.ts), so the Anthropic auth plugin reports
 # at least that release from the next service start.
 #
 # Everything goes to $XDG_STATE_HOME/claude-daily/install.log (its last 500 lines are

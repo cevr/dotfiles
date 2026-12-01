@@ -2,7 +2,7 @@
 // tally: the points of a window each model family spends per million
 // input-equivalent tokens (the OpenCode pool's mods/pool/limits.ts, which
 // writes $XDG_STATE_HOME/opencode-pool/limits.json on every sweep; its CLI,
-// opencode/scripts/pool-limits.ts --json, prints the same shape). An agent's
+// cevr/mods:scripts/pool-limits.ts --json, prints the same shape). An agent's
 // limit is its tokens, weighed at its model's list price over its input price
 // (models/prices.ts), times its family's rate on the shared week (`7d`), and
 // on its family's own week (`7d:Fable`) when it has one: two budgets, so

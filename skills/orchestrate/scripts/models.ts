@@ -7,7 +7,7 @@
 // mod's call log. Run it on each host: units and transcripts live where they ran.
 // The view adds the limit % of one account each agent spent (models/limits.ts), from the OpenCode
 // pool's limit tally ($XDG_STATE_HOME/opencode-pool/limits.json, or --limits <file>, the output of
-// opencode/scripts/pool-limits.ts --json): per phase and model family per
+// cevr/mods:scripts/pool-limits.ts --json): per phase and model family per
 // finished task, with the time and the finished share.
 // Usage: bun models.ts [--since 2026-10-17] [--json] [--no-opencode] [--limits <file>]
 import { existsSync, readFileSync } from 'node:fs';

@@ -11,14 +11,6 @@ ln -sf "$DOTFILES_DIR/zshrc" ~/.zshrc
 ln -sf "$DOTFILES_DIR/gitconfig" ~/.gitconfig
 ln -sf "$DOTFILES_DIR/gitignore_global" ~/.gitignore_global
 
-# Git hooks for this checkout (post-merge installs the OpenCode workspace)
-git -C "$DOTFILES_DIR" config core.hooksPath githooks
-# The Effect lint policy merges by key (opencode/.gitattributes), through the driver defined once
-# in opencode/merge-drivers.gitconfig; `bun run daily` registers the same one when it is missing
-for key in name driver; do
-  git -C "$DOTFILES_DIR" config "merge.effect-debt.$key" "$(git config -f "$DOTFILES_DIR/opencode/merge-drivers.gitconfig" --get "merge.effect-debt.$key")"
-done
-
 # Ghostty
 mkdir -p ~/Library/Application\ Support/com.mitchellh.ghostty
 ln -sf "$DOTFILES_DIR/ghostty/config" ~/Library/Application\ Support/com.mitchellh.ghostty/config

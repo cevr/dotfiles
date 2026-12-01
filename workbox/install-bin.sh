@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs workbox/bin/* into ~/.local/bin, replacing each older copy, and the workbox's shell files
 # (zshenv, zshrc) into ~/.local/share/workbox, pointing ~/.zshenv and ~/.zshrc at them. Bootstrap
-# runs it, and so does the fleet update after each proven install (opencode/mods/update:
+# runs it, and so does the fleet update after each proven install (cevr/mods:mods/update:
 # `Source.commands`), from the installed build's tree (`current.plugins/workbox/`), with --apply to
 # run the fresh apply-agent-settings after. So what it installs is the files beside it: the verified
 # build's, never the live checkout's, which Syncthing fills from the Mac's base and no update moves.
@@ -41,7 +41,7 @@ else
 fi
 local_bin_dir="$HOME/.local/bin"
 # The installed OpenCode build's plugin tree, a link the update moves with each
-# install record (opencode/mods/update/filestore/stage.ts `CURRENT_TREE`).
+# install record (cevr/mods:mods/update/filestore/stage.ts `CURRENT_TREE`).
 current_tree="$HOME/.local/share/opencode-prime/current.plugins"
 # The shell files' installed copies: a stable path the home's links name, so they never
 # point into a tree a prune takes away or into a checkout that lags.
@@ -137,7 +137,7 @@ if [ "${1:-}" = --apply ]; then
   "$local_bin_dir/apply-agent-settings"
 fi
 
-# rex-show is part of the plugins (opencode/mods/rex): it runs from the build
+# rex-show is part of the plugins (cevr/mods:mods/rex): it runs from the build
 # that runs, through its tree, once it holds the file; with none, no link is
 # made and one that is there stays. This script is its one owner here.
 if [ -e "$current_tree/opencode/cmd/rex/show.ts" ]; then
