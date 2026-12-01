@@ -61,9 +61,10 @@ describe('links and scripts resolve', () => {
       const text = read(doc);
       const links = [...text.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]!).filter((link) => !/^(https?:|#|mailto:)/.test(link));
       expect(links.filter((link) => !existsSync(target(doc, link)))).toEqual([]);
-      const scripts = [...text.matchAll(/([\w.~/-]*?)scripts\/([\w-]+)\.ts/g)].map(([, prefix, name]) =>
-        prefix!.endsWith('opencode/') ? join(REPO, 'opencode', 'scripts', `${name}.ts`) : join(SKILL_DIR, 'scripts', `${name}.ts`),
-      );
+      // A script of the mods repo (~/Developer/personal/mods/scripts/...) is that repo's to hold.
+      const scripts = [...text.matchAll(/([\w.~/-]*?)scripts\/([\w-]+)\.ts/g)]
+        .filter(([, prefix]) => !prefix!.endsWith('personal/mods/'))
+        .map(([, , name]) => join(SKILL_DIR, 'scripts', `${name}.ts`));
       expect(scripts.filter((path) => !existsSync(path))).toEqual([]);
     });
 });

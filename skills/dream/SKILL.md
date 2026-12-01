@@ -46,10 +46,10 @@ The window is the last 7 days unless the owner names another. Work only from mea
 
    When a step costs much and finds little, read how a peer does the same step with less, for example `okra repo fetch cursor/plugins` (`pstack`) or `okra repo fetch mattpocock/skills`. Name the peer's mechanism. Do not copy the peer's ceremony.
 
-6. **Audit memory on each machine.** Each machine keeps its own memory file, the notes the OpenCode memory plugin injects at session start (rules in `opencode/README.md`, Memory). Read and change it only through its CLI, run on that machine after the pull of step 2:
+6. **Audit memory on each machine.** Each machine keeps its own memory file, the notes the OpenCode memory plugin injects at session start (rules in the mods repo's `README.md`, Memory). Read and change it only through its CLI, run on that machine after the pull of step 2:
 
    ```
-   bun ~/Developer/personal/dotfiles/opencode/cmd/memory/cli.ts stats --json
+   bun ~/Developer/personal/mods/cmd/memory/cli.ts stats --json
    ```
 
    `stats` gives each note's uses, showings, last use and idle days, the stale notes, the near pairs, and each project's digest fill; `projects` maps project ids to directories; `show`, `search`, `edit`, `merge`, `add` and `forget` do the rest (a bad command prints the usage). Hold the notes against the week's digests and act on each class:
@@ -64,14 +64,14 @@ The window is the last 7 days unless the owner names another. Work only from mea
 7. **Audit the prompt cache on each machine.** The north star is the overall **hit rate** (`read / (read + write + uncached)`) and the **wasted writes** (tokens a break wrote again). Each machine keeps its own ledger, so run the audit on each one, after the pull of step 2:
 
    ```
-   cd ~/Developer/personal/dotfiles/opencode && bun scripts/cache-audit.ts --since 7d --static --json
+   cd ~/Developer/personal/mods && bun scripts/cache-audit.ts --since 7d --static --json
    ```
 
-   It gives the hit rate and the writes' share of prompt and cost, overall and per host, agent and model; the **breaks** (a session's read falling sharply against its request before) by cause, ranked by wasted writes, with the first changed segment; the cold starts (`subagent-first`, `session-start`); the top sessions; the trade of lifetimes under an hour; and `rules`, the six caching rules plus the lifetime fit, `pass`, `warn` or `fail`, each finding naming its file. The causes and rules are in `opencode/README.md`, Cache.
+   It gives the hit rate and the writes' share of prompt and cost, overall and per host, agent and model; the **breaks** (a session's read falling sharply against its request before) by cause, ranked by wasted writes, with the first changed segment; the cold starts (`subagent-first`, `session-start`); the top sessions; the trade of lifetimes under an hour; and `rules`, the six caching rules plus the lifetime fit, `pass`, `warn` or `fail`, each finding naming its file. The causes and rules are in the mods repo's `README.md`, Cache.
 
    - Hold each number against last week's dream file, its **Cache** section. A fix it applied is kept when its cause's wasted writes fell, and is a revert candidate when they did not.
    - Name the top two causes by wasted writes on each machine, with their segment or file. `dropped` and `restart` name no segment: read the top sessions' breaks (`--top 20`, text output) before naming a fix for them.
-   - Pick one or two fixes for the top causes, at the highest rung that works: a plugin or config change first (a mod under `opencode/mods`, its `cmd/` root, the config), a fork hook last (`opencode/AGENTS.md`, the fork's ladder). A fix that is a small, reversible plugin or config change applies now, on its own branch, with its focused tests and gate, committed as one Conventional Commit; anything larger, and every fork change, goes to the candidates of step 8. Each fix names the number next week's audit reads: the cause's wasted writes, or a rule's status.
+   - Pick one or two fixes for the top causes, at the highest rung that works: a plugin or config change first (a mod under `~/Developer/personal/mods/mods`, its `cmd/` root, the config), a fork hook last (the mods repo's `AGENTS.md`, the fork's ladder). A fix that is a small, reversible plugin or config change applies now, on its own branch, with its focused tests and gate, committed as one Conventional Commit; anything larger, and every fork change, goes to the candidates of step 8. Each fix names the number next week's audit reads: the cause's wasted writes, or a rule's status.
 
    The audit is done when each machine's hit rate, write-token share, write cost share and top causes are recorded, every `fail` rule has a fix applied or queued, and every fix names its number.
 

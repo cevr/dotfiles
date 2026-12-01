@@ -23,7 +23,7 @@ The run dir `tmp/orchestrate/<run>/` in the main checkout holds a folder per uni
 
 1. `orchestrate({ action: "lane", unit, purpose })` makes its workspace and branch (or `work new` per `AGENTS.md`).
 2. Start its implementor in the background, described `implementor <unit> r<N> — <purpose> (lane: <path>)`. The brief: the goal, the Done line, the writable paths, the workspace, then `Finish the whole list; be economical.` as its last line. You plan the unit yourself: you write its goal and Done line, and its `spec.md` when the law needs more than a line.
-3. **Done** = the law red before and green after, the checks the change affects green (the receipt: `bun ~/Developer/personal/dotfiles/opencode/scripts/receipt.ts -- '<commands>'`), and `request.ts <unit dir> <N>` exit 0.
+3. **Done** = the law red before and green after, the checks the change affects green (the receipt: `bun ~/Developer/personal/mods/scripts/receipt.ts -- '<commands>'`), and `request.ts <unit dir> <N>` exit 0.
 4. `orchestrate({ action: "land", units: [<unit>] })`: the merge check runs, then the push. A red merge check never pushes; it becomes a fix unit.
 5. Before an install, one fresh verifier **runs** the built pair (`orchestrate({ action: "verify" })` answers its call). Verdict `pass`, `issues` (each failure a run proved) or `blocked`, which never passes. Nothing else is a verdict; there is no review step.
 
