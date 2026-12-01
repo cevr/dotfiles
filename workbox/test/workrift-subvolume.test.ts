@@ -12,8 +12,8 @@ import { appendFileSync, chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSyn
 import { createHash } from "node:crypto"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { hangGuard } from "../../opencode/tests/hang-guard.ts"
-import { externalInput, matchingInput } from "../../opencode/tests/read-path.ts"
+import { hangGuard } from "./helpers.ts"
+import { externalInput, matchingInput } from "./helpers.ts"
 
 const alternate = process.env.WORKRIFT_SCRIPT
 const SCRIPT = alternate ? externalInput(alternate) : matchingInput("../workbox/bin/workrift")

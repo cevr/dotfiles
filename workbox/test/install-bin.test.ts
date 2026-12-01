@@ -6,11 +6,11 @@
 // copy of the script to run (an older one, to see these cases red against it).
 import { afterAll, describe, expect, test } from "bun:test"
 import { closeSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync as readCheckoutFileSync, readSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
-import { externalInput, matchingInput, readScratchFileSync as readFileSync, readScratchLinkSync as readlinkSync, scratchInput } from "../../opencode/tests/read-path.ts"
-import { fixtureHostIdentity, spawnScratchShellFile, spawnScratchShellFileSync, writeScratchScript } from "../../opencode/tests/scratch-child.ts"
+import { externalInput, matchingInput, readScratchFileSync as readFileSync, readScratchLinkSync as readlinkSync, scratchInput } from "./helpers.ts"
+import { fixtureHostIdentity, spawnScratchShellFile, spawnScratchShellFileSync, writeScratchScript } from "./helpers.ts"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { hangGuard } from "../../opencode/tests/hang-guard.ts"
+import { hangGuard } from "./helpers.ts"
 
 const scratch = mkdtempSync(join(tmpdir(), "install-bin-test-"))
 afterAll(() => rmSync(scratch, { recursive: true, force: true }))

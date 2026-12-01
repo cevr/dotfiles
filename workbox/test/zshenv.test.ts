@@ -5,8 +5,8 @@ import { afterAll, describe, expect, test } from "bun:test"
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { readInputText } from "../../opencode/tests/read-path.ts"
-import { spawnScratchZshSync, writeScratchScript } from "../../opencode/tests/scratch-child.ts"
+import { readInputText } from "./helpers.ts"
+import { spawnScratchZshSync, writeScratchScript } from "./helpers.ts"
 
 const home = mkdtempSync(join(tmpdir(), "zshenv-test-"))
 const zshenv = join(home, "fixture.zshenv")

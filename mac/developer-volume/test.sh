@@ -167,7 +167,7 @@ grep -q "pid $file_pid " <<< "$out" || fail "preflight missed the open file: $ou
 stop_started
 
 # service: an OpenCode service whose config loads plugins from the tree.
-echo "{\"plugin\": [\"$src/personal/dotfiles/opencode/cmd/wake\"]}" > "$work/opencode.json"
+echo "{\"plugin\": [\"$src/personal/mods/cmd/wake\"]}" > "$work/opencode.json"
 (exec -a 'opencode serve --service' sleep 60) &
 started=("$!")
 sleep 0.3

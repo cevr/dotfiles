@@ -5,7 +5,7 @@
 // 24.04, sudo -n, setpriv); without it the leg is skipped, named. One VM at a time, outside the lease, at nice 10.
 import { expect, test } from "bun:test"
 import { join } from "node:path"
-import { hangGuard } from "../../opencode/tests/hang-guard.ts"
+import { hangGuard } from "./helpers.ts"
 
 const vm = process.env.WORKRIFT_LIMA ?? ""
 const here = import.meta.dir

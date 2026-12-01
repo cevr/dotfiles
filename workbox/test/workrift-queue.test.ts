@@ -17,11 +17,11 @@
 // moving every ten minutes, 96-239 s clones, a 628 s warm) shows the wait each gives.
 import { afterAll, describe, expect, test } from "bun:test"
 import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync as readSelectedFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
-import { externalInput, matchingInput, readScratchDirectorySync as readdirSync, readScratchFileSync as readFileSync, scratchExistsSync as existsSync, scratchInput } from "../../opencode/tests/read-path.ts"
-import { checkoutBlob, cloneScratchGit, initScratchGit, runScratchTool, spawnScratchGitSync, spawnScratchProgram, writeScratchScript } from "../../opencode/tests/scratch-child.ts"
+import { externalInput, matchingInput, readScratchDirectorySync as readdirSync, readScratchFileSync as readFileSync, scratchExistsSync as existsSync, scratchInput } from "./helpers.ts"
+import { checkoutBlob, cloneScratchGit, initScratchGit, runScratchTool, spawnScratchGitSync, spawnScratchProgram, writeScratchScript } from "./helpers.ts"
 import { tmpdir } from "node:os"
 import { basename, join } from "node:path"
-import { hangGuard, stamp, watchdog } from "../../opencode/tests/hang-guard.ts"
+import { hangGuard, stamp, watchdog } from "./helpers.ts"
 
 type Kind = "r" | "w"
 type Protocol = "flock" | "tickets"

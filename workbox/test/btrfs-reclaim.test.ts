@@ -2,8 +2,8 @@
 // /sys/fs/btrfs with a findmnt shim. Nothing here touches the real host.
 import { afterAll, describe, expect, test } from "bun:test"
 import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
-import { readScratchFileSync as readFileSync, scratchExistsSync } from "../../opencode/tests/read-path.ts"
-import { spawnCheckoutShellSync } from "../../opencode/tests/scratch-child.ts"
+import { readScratchFileSync as readFileSync, scratchExistsSync } from "./helpers.ts"
+import { spawnCheckoutShellSync } from "./helpers.ts"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 

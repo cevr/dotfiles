@@ -24,7 +24,7 @@
 # (exit 126) to exec itself or the owner's Google Chrome.app, whose profile and
 # keychain item are his.
 #
-# opencode/scripts/chrome-shim.test.ts holds it to all of this.
+# claude/test/chrome-mock-keychain.test.ts holds it to all of this.
 
 target=${CHROME_KEYCHAIN_TARGET:-}
 

@@ -5,8 +5,8 @@ import { afterAll, describe, expect, test } from "bun:test"
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { readScratchFileSync as readFileSync, scratchExistsSync } from "../../opencode/tests/read-path.ts"
-import { spawnCheckoutShellSync } from "../../opencode/tests/scratch-child.ts"
+import { readScratchFileSync as readFileSync, scratchExistsSync } from "./helpers.ts"
+import { spawnCheckoutShellSync } from "./helpers.ts"
 
 const script = "../claude/bin/claude-daily-install"
 const root = mkdtempSync(join(tmpdir(), "claude-daily-test-"))

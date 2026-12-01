@@ -4,11 +4,11 @@
 // (systemd-udevd is masked there, so /dev/disk/by-uuid never appears). Nothing here touches the real host.
 import { afterAll, describe, expect, test } from "bun:test"
 import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
-import { readInputText, readScratchDirectorySync as readdirSync, readScratchFileSync as readFileSync, scratchExistsSync } from "../../opencode/tests/read-path.ts"
-import { fixtureHostIdentity, spawnScratchShellFileSync, writeScratchScript } from "../../opencode/tests/scratch-child.ts"
+import { readInputText, readScratchDirectorySync as readdirSync, readScratchFileSync as readFileSync, scratchExistsSync } from "./helpers.ts"
+import { fixtureHostIdentity, spawnScratchShellFileSync, writeScratchScript } from "./helpers.ts"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { hangGuard } from "../../opencode/tests/hang-guard.ts"
+import { hangGuard } from "./helpers.ts"
 
 const scratchRoot = realpathSync(mkdtempSync(join(tmpdir(), "rift-storage-test-")))
 // Hang guard: the file's last hook deletes the benches of the run (small folders and empty image files).

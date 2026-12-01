@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test"
 import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { readInputText } from "../../opencode/tests/read-path.ts"
-import { spawnScratchShellFileSync, writeScratchScript } from "../../opencode/tests/scratch-child.ts"
+import { readInputText } from "./helpers.ts"
+import { spawnScratchShellFileSync, writeScratchScript } from "./helpers.ts"
 
 const run = (args: string[], cwd: string) => {
   const helper = writeScratchScript(join(cwd, "workbox-run"), readInputText("../workbox/bin/workbox-run"))

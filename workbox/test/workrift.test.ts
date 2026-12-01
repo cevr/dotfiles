@@ -10,11 +10,11 @@
 // bases. Nothing here touches the real host: every path is under the scratch.
 import { afterAll, describe, expect, test } from "bun:test"
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync as readCheckoutFileSync, realpathSync, renameSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs"
-import { matchingInput, readScratchDirectorySync as readdirSync, readScratchFileSync as readFileSync, readScratchLinkSync as readlinkSync, scratchInput } from "../../opencode/tests/read-path.ts"
+import { matchingInput, readScratchDirectorySync as readdirSync, readScratchFileSync as readFileSync, readScratchLinkSync as readlinkSync, scratchInput } from "./helpers.ts"
 import { rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { basename, dirname, join } from "node:path"
-import { hangGuard } from "../../opencode/tests/hang-guard.ts"
+import { hangGuard } from "./helpers.ts"
 
 const repo = join(import.meta.dir, "..", "..")
 // WORKRIFT_SCRIPT runs the suite against another script (an older one, for a test's red run).

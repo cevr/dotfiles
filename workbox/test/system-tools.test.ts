@@ -11,7 +11,7 @@ import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test"
 import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { hangGuard } from "../../opencode/tests/hang-guard.ts"
+import { hangGuard } from "./helpers.ts"
 
 const workboxDir = join(import.meta.dir, "..")
 const repo = join(workboxDir, "..")
