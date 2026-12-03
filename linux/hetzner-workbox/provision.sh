@@ -31,8 +31,9 @@ set -euo pipefail
 . "$(dirname "$0")/common.sh"
 
 phases=(host packages mongo user mounts snapshots firewall tailscale sshd rex upgrades sysctl tools)
+# bubblewrap (bwrap) and clang: host programs Ergo's repository declares (its gate's sandbox tests).
 packages="btrfs-progs btrbk mdadm nftables tailscale openssh-server cron unattended-upgrades zsh git gh
-curl jq unzip rsync sqlite3 ripgrep build-essential htop gcc-aarch64-linux-gnu linux-tools-generic
+curl jq unzip rsync sqlite3 ripgrep build-essential htop gcc-aarch64-linux-gnu linux-tools-generic bubblewrap clang
 docker.io docker-buildx docker-compose-v2 mongodb-org redis-server"
 HB_ROOT_SSH=${HB_ROOT_SSH:-yes}
 

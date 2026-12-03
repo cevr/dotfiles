@@ -64,6 +64,8 @@ check_3() {
 }
 
 clones='set -e
+# The tools an Ergo run expects on PATH.
+for t in bwrap clang go gcc perf zsh sqlite3 rsync bun; do command -v "$t" >/dev/null || { echo "no $t on PATH"; exit 1; }; done
 c=/workspaces/.check-$$; h=$HOME/.check-$$; mkdir "$c"
 trap "rm -rf $c $h /workspaces/.work/.check-$$" EXIT
 head -c 1073741824 /dev/urandom > "$h"
@@ -80,8 +82,8 @@ fi
 rm -rf "$c" "/workspaces/.work/.check-$$"'
 check_4() {
     local out
-    out=$(user <<<"$clones" 2>&1) || { bad "reflinks: $out"; return; }
-    [[ $out == *work* ]] && ok "reflinks share bytes; work new and work rm" || ok "reflinks share bytes (no work tool yet: unit 5)"
+    out=$(user <<<"$clones" 2>&1) || { bad "tools or reflinks: $out"; return; }
+    [[ $out == *work* ]] && ok "Ergo's tools on PATH; reflinks share bytes; work new and work rm" || ok "Ergo's tools on PATH; reflinks share bytes (no work tool yet: unit 5)"
 }
 
 newest='s=$(ls -d /.snapshots/home.* 2>/dev/null | sort | tail -n 1)
