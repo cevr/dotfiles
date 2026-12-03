@@ -97,7 +97,7 @@ workbox-pressure, workbox-rift-storage, workbox-run. Remove those exact paths on
 | 2 | Rescue: installimage with installimage.conf (-K for root's key); pin the new host key; reboot | ssh root@<ipv4> 'grep -c "\[UU\]" /proc/mdstat; findmnt -t btrfs -no TARGET' prints 3 and the five mounts; VERSION_ID 26.04 |
 | 3 | One-disk drill: mdadm --fail and --remove one disk's three members, reboot from each ESP (efibootmgr -n), re-add | after each reboot uptime answers and /proc/mdstat shows one member; at the end 4 x [UU] |
 | 4 | provision.sh (Tailscale key from the owner); check 5 proves btrbk.conf's form | check.sh root@<ipv4> exits 0 |
-| 5 | Tools and a fresh start: clones of mods, opencode, dotfiles, ergo, bite; provision.sh user; bun run daily; each gate; proves work new without the free-space figures and OpenCode without agentwork.slice | opencode --version names the old box's commits; the Ergo and Bite gates exit 0 |
+| 5 | Tools and a fresh start, as below; then bun run daily once the logins are there; proves work new without the free-space figures and OpenCode without agentwork.slice | opencode --version names the old box's commits; the Ergo and Bite gates exit 0 |
 | 6 | carry.sh pass 1; rehearsal without network (sudo unshare -n): opencode session list, one session opened read-only | the session count equals the old box's; PRAGMA quick_check ok |
 | 7 | Each live session writes its handoff; work saved as refs and bundles under ~/carry; the root writes the handoff list | git bundle verify ok per repository; every handoff path exists |
 | 8 | Cutover: writers stopped on the old box; carry.sh pass 2 with the handoff list; mongodump and restore; bundles fetched; workspaces remade; crontab wake lines; the old 2222 host key; the owner moves the Tailscale name and address; opencode service start | ssh bite-workbox 'hostname; nproc' prints bite-cristian-hel and 32 with no host-key warning; HB_SESSIONS=<n> check.sh ... 9 exits 0 |
@@ -107,3 +107,20 @@ workbox-pressure, workbox-rift-storage, workbox-run. Remove those exact paths on
 Units 2 to 7 are reversible: the disks start blank and nothing on the old box is deleted. Unit 8
 backs out until the first prompt on the new box (swap the name back, start the old server).
 
+## Unit 5, as it went
+
+1. Full clones (not shallow) at the old box's paths: ~/Developer/personal/{dotfiles,mods,opencode,ergo,
+   effect-oxlint} and ~/Developer/work/bite; then provision.sh user (links, bin.list, Node).
+2. Four work bases, each a btrfs subvolume so a workspace is one snapshot: for dotfiles,
+   effect-oxlint, bite and ergo, btrfs subvolume create /workspaces/<repo>, clone into it, work init.
+3. The work tool, the one manual build (it needs the private Ergo clone), with Ergo's bin/ergo built:
+   cd /workspaces/ergo && PATH=/workspaces/ergo/bin:$PATH sh scripts/build-work.sh ~/.local/bin/work
+4. Ergo on a clean module cache: go mod download in every go.mod root, else ergo build fails S104.
+5. Bite: bun install --frozen-lockfile in the base; its compile waits on the env file.
+
+Still missing before a run can move:
+- The ledger (~/.local/bin/orchestrate is rebuilt from Ergo; its store is not) and baton's database.
+- The session data (carry.sh) and OpenCode itself: bun run daily in mods at the verified commit.
+- Credentials, by name: the pool's pool-auth, Claude Code's and Codex's logins, agy and its login,
+  an ssh key for the Mac (pool peer reads), Bite's env file, and porter, aws, sentry and linear logins.
+- The mods fleet entry for bite-cristian-hel; Claude Code, Codex and Hunk by their own installers.
