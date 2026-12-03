@@ -73,7 +73,7 @@ per line, in the handoff list. Everything else stays on the old box until it is 
 
 | Kept | Dropped |
 | --- | --- |
-| exedev uid 1000, sudo, linger, zsh; the agent links, install-node | layout.sh, btrfs raid1, the limited subvolumes and quotas, @runs |
+| exedev uid 1000, sudo, linger, zsh; the agent links, install-node; bun at workbox/pins.conf's pin (the OpenCode fork's; Bite's packageManager pins an older bun, so Bite runs on the newer one here) | layout.sh, btrfs raid1, the limited subvolumes and quotas, @runs |
 | of workbox/bin, by ~/.config/workbox/bin.list: install-node, trash, workrift | the rest of workbox/bin (the old box's services, mosh, backups, slices, pressure) |
 | Tailscale; the stock sshd on 2222 (22 for root until unit 9) | the second sshd, bite.slice, mosh |
 | nftables firewall; unattended security upgrades, no reboot; inotify limits | every cgroup slice and memory floor we wrote; the pressure and free-space timers |
