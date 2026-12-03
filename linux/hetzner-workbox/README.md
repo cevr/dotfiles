@@ -27,8 +27,8 @@ real ones never enter this public repository.
 | @snapshots | /.snapshots | | btrbk's target, outside every snapshotted subvolume |
 
 Every btrfs line mounts with noatime,compress=zstd:3,discard=async,user_subvol_rm_allowed
-(provision.sh mounts). The top level (subvolid=5) is mounted nowhere. ESP, /boot and swap are
-mdraid1, so either disk boots alone; a dead disk is swapped by Hetzner, then mdadm --add four
+(provision.sh mounts). The top level (subvolid=5) is mounted nowhere. /boot, swap and the btrfs are
+mdraid1 and each disk has its own ESP copy (grub updates both), so either disk boots alone; a dead disk is swapped by Hetzner, then mdadm --add three
 times. Root's crontab runs btrfs scrub monthly.
 
 ## Use
@@ -87,8 +87,8 @@ OpenCode server (one memory floor), unallocated under 10% (a balance).
 | # | Unit | Done: the command whose output proves it |
 | --- | --- | --- |
 | 1 | Trim this kit | cat linux/hetzner-workbox/* \| wc -l under 600; shellcheck linux/hetzner-workbox/*.sh exits 0 |
-| 2 | Rescue: installimage with installimage.conf (-K for root's key); pin the new host key; reboot | ssh root@<ipv4> 'grep -c "\[UU\]" /proc/mdstat; findmnt -t btrfs -no TARGET' prints 4 and the five mounts; VERSION_ID 26.04 |
-| 3 | One-disk drill: mdadm --fail and --remove one disk's four members, reboot from each ESP (efibootmgr -n), re-add | after each reboot uptime answers and /proc/mdstat shows one member; at the end 4 x [UU] |
+| 2 | Rescue: installimage with installimage.conf (-K for root's key); pin the new host key; reboot | ssh root@<ipv4> 'grep -c "\[UU\]" /proc/mdstat; findmnt -t btrfs -no TARGET' prints 3 and the five mounts; VERSION_ID 26.04 |
+| 3 | One-disk drill: mdadm --fail and --remove one disk's three members, reboot from each ESP (efibootmgr -n), re-add | after each reboot uptime answers and /proc/mdstat shows one member; at the end 4 x [UU] |
 | 4 | provision.sh (Tailscale key from the owner); check 5 proves btrbk.conf's form | check.sh root@<ipv4> exits 0 |
 | 5 | Tools and a fresh start: clones of mods, opencode, dotfiles, ergo, bite; provision.sh user; bun run daily; each gate; proves work new without the free-space figures and OpenCode without agentwork.slice | opencode --version names the old box's commits; the Ergo and Bite gates exit 0 |
 | 6 | carry.sh pass 1; rehearsal without network (sudo unshare -n): opencode session list, one session opened read-only | the session count equals the old box's; PRAGMA quick_check ok |

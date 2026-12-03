@@ -31,7 +31,7 @@ user_ts() { ssh -o BatchMode=yes -p 2222 "$HB_USER@$ts" "$@"; }
 check_1() {
     local out
     out=$(root <<<'grep -c "\[UU\]" /proc/mdstat; swapon --noheadings --show=NAME | grep -c .; systemctl --failed --plain --no-legend | grep -c .')
-    [[ $out == $'4\n1\n0' ]] && ok "4 arrays [UU], swap on, no failed unit" || bad "[UU] arrays, swaps, failed units: ${out//$'\n'/ }"
+    [[ $out == $'3\n1\n0' ]] && ok "3 arrays [UU], swap on, no failed unit" || bad "[UU] arrays, swaps, failed units: ${out//$'\n'/ }"
 }
 
 mounts='u=$(findmnt -no UUID /)

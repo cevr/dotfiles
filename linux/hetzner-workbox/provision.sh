@@ -65,9 +65,10 @@ phase_packages() {
     fi
     if [[ ! -e /usr/share/keyrings/mongodb-server-8.0.gpg ]]; then
         curl -fsSL --retry 3 https://www.mongodb.org/static/pgp/server-8.0.asc | gpg --dearmor -o /usr/share/keyrings/mongodb-server-8.0.gpg
-        printf 'deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu %s/mongodb-org/8.0 multiverse\n' \
-            "$codename" > /etc/apt/sources.list.d/mongodb-org-8.0.list
     fi
+    # MongoDB 8.0 publishes no server for resolute (26.04) yet; noble's build depends only on libraries 26.04 has.
+    put_text 0644 /etc/apt/sources.list.d/mongodb-org-8.0.list \
+        'deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse' || true
     # shellcheck disable=SC2086 # a word list
     missing=$(for p in $packages; do dpkg-query -W -f='${db:Status-Abbrev}' "$p" 2>/dev/null | grep -q '^ii' || echo "$p"; done)
     if [[ -n $missing ]]; then
