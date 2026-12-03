@@ -27,10 +27,9 @@ one hostname confuse the plugins' fleet config, mail and pool. Addresses are wri
 | @tmp | /tmp | never | builds write GiBs there; on disk, outside root's snapshots |
 | @snapshots | /.snapshots | | btrbk's target, outside every snapshotted subvolume |
 
-Every btrfs line mounts with noatime,compress=zstd:3,discard=async,user_subvol_rm_allowed
-(provision.sh mounts). The top level (subvolid=5) is mounted nowhere. /boot, swap and the btrfs are
-mdraid1 and each disk has its own ESP copy (grub updates both), so either disk boots alone; a dead disk is swapped by Hetzner, then mdadm --add three
-times. Root's crontab runs btrfs scrub monthly.
+Every btrfs line mounts with noatime,compress=zstd:3,discard=async,user_subvol_rm_allowed (provision.sh mounts);
+the top level (subvolid=5) is mounted nowhere. /boot, swap and the btrfs are mdraid1 and each disk has its own
+ESP copy, so either disk boots alone; Hetzner swaps a dead disk, then mdadm --add three times. Monthly scrub.
 
 ## Use
 
@@ -129,21 +128,22 @@ backs out until the first prompt on the new box (swap the name back, start the o
    effect-oxlint} and ~/Developer/work/bite; then provision.sh user (links, bin.list, Node).
 2. Four work bases, each a btrfs subvolume so a workspace is one snapshot: for dotfiles,
    effect-oxlint, bite and ergo, btrfs subvolume create /workspaces/<repo>, clone into it, work init.
-3. The work tool, the one manual build (it needs the private Ergo clone), with Ergo's bin/ergo built:
-   cd /workspaces/ergo && PATH=/workspaces/ergo/bin:$PATH sh scripts/build-work.sh ~/.local/bin/work
-4. Ergo on a clean module cache: go mod download in every go.mod root, else ergo build fails S104.
-5. Bite: bun install --frozen-lockfile in the base; its compile waits on the env file.
+3. Bite: bun install --frozen-lockfile in the base; its compile waits on the env file.
+4. The two manual builds, in /workspaces/ergo at the commit the Ergo session names: go mod download in
+   every go.mod folder (a clean cache fails S104); go build -o bin/ergo ./cmd/ergo; then the work tool,
+   PATH=$PWD/bin:$PATH sh scripts/build-work.sh ~/.local/bin/work, and the ledger, bin/ergo build
+   ./examples/orchestrate/cmd/orchestrate -o ~/.local/bin/orchestrate (its store is the Ergo session's: never create it).
 
 OpenCode's first install (mods' README, "daily", has the detail):
 1. bun install --frozen-lockfile in ~/Developer/personal/mods and in the fork clone ~/Developer/personal/opencode.
 2. In mods: bun run daily -- --stage-only (tree, build, launcher, settings; no restart, no login request).
 3. Each account signed in on the box, in mods: bun cmd/pool/signin.ts <label> for Claude, and
    bun cmd/pool/signin.ts agy:<label> for Antigravity (the tools phase installs agy). No Codex: no subscription.
-4. In mods: bun run daily -- --skip-build, whose health check proves the staged build. Then
-   provision.sh user enables opencode.service, which starts the service at each boot.
+4. In mods: bun run daily -- --skip-build proves the build; provision.sh user then enables opencode.service.
+5. Set "model" in ~/.config/opencode/opencode.json (here anthropic/claude-fable-5-2) before the first
+   session: a first install writes none, and a session without one falls to a free model.
 
 Still missing before a run can move:
-- The ledger (its binary is rebuilt from Ergo, its store is not), baton's database, the session data.
-- Credentials, by name: pool-auth, Claude Code's login, an ssh key for the Mac (pool peer reads),
-  Bite's env file, and porter, aws, sentry and linear logins.
-- The mods fleet entry for bite-cristian-hel; Claude Code and Hunk by their own installers.
+- Baton's database, the session data, Bite's env file, an ssh key for the Mac (pool peer reads).
+- Logins, by name: pool-auth, Claude Code, porter, aws, sentry, linear; the mods fleet entry for
+  bite-cristian-hel; Claude Code and Hunk by their own installers.
