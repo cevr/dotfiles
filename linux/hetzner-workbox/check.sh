@@ -131,6 +131,7 @@ check_8() {
 check_9() {
     local count
     user_ts 'command -v opencode' >/dev/null 2>&1 || { skip "no opencode yet (unit 5)"; return; }
+    user_ts 'test -r ~/.claude/skills/orchestrate/scripts/status.ts' || { bad "the orchestrate skill's status.ts does not resolve under ~/.claude/skills (provision.sh user)"; return; }
     user_ts 'opencode service status' >/dev/null 2>&1 || { bad "opencode service status"; return; }
     user_ts 'systemctl --user is-enabled --quiet opencode.service' || { bad "opencode.service is not enabled (provision.sh user)"; return; }
     count=$(user_ts 'opencode session list 2>/dev/null | grep -c .')

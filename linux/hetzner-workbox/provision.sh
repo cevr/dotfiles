@@ -14,7 +14,7 @@
 #   packages   apt repos for Tailscale and MongoDB 8.0, then the package list
 #   mongo      mongod as the one-member replica set rs on loopback (Bite's README), initiated once
 #   user       exedev uid 1000, zsh, sudo without a password, linger, the Mac key; once the home
-#              holds the dotfiles (unit 5), the agent links; bin.list's commands and install-node from this kit;
+#              holds the dotfiles (unit 5), the agent links (.agents, .claude, budget.json); bin.list's commands and install-node from this kit;
 #              once OpenCode is installed, opencode.service enabled for boot (never started here)
 #   mounts     the btrfs lines of /etc/fstab get the four mount options; each is remounted
 #   snapshots  btrbk.conf, btrbk.timer hourly, a monthly btrfs scrub
@@ -150,12 +150,19 @@ phase_user() {
     rm -rf "$tree"
     local box=$HB_HOME/Developer/personal/dotfiles
     if [[ -d $box/skills ]]; then
-        # The agent files link into the home's checkout, which agents edit.
+        # The agent files link into the home's checkout, which agents edit. A path that is a file or
+        # folder of its own is reported and left as it is.
         # shellcheck disable=SC2016 # $1 and $2 are the inner shell's
-        as_user sh -c 'mkdir -p "$1/.agents" "$1/.claude" "$1/.config/orchestrate" &&
-            ln -sfn "$2/AGENTS.md" "$1/.agents/AGENTS.md" && ln -sfn "$2/skills" "$1/.agents/skills" &&
-            ln -sfn "$2/claude/settings.json" "$1/.claude/settings.json" &&
-            ln -sfn "$2/orchestrate/budget.json" "$1/.config/orchestrate/budget.json"' sh "$HB_HOME" "$box"
+        as_user sh -c 'mkdir -p "$1/.agents" "$1/.claude" "$1/.config/orchestrate"
+            set -- "$1" "$2" AGENTS.md .agents/AGENTS.md skills .agents/skills skills .claude/skills \
+                AGENTS.md .claude/CLAUDE.md agents .claude/agents claude/settings.json .claude/settings.json \
+                orchestrate/budget.json .config/orchestrate/budget.json
+            home=$1 box=$2; shift 2
+            while [ $# -ge 2 ]; do
+                if [ -e "$home/$2" ] && [ ! -L "$home/$2" ]; then echo "user: ~/$2 is not a link; left as it is"
+                else ln -sfn "$box/$1" "$home/$2"; fi
+                shift 2
+            done' sh "$HB_HOME" "$box"
     else
         say "user: no dotfiles checkout in the home yet; after unit 5's clone, rerun: provision.sh user"
     fi
