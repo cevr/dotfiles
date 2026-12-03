@@ -63,6 +63,7 @@ check_3() {
 
 clones='set -e
 c=/workspaces/.check-$$; h=$HOME/.check-$$; mkdir "$c"
+trap "rm -rf $c $h /workspaces/.work/.check-$$" EXIT
 head -c 1073741824 /dev/urandom > "$h"
 cp --reflink=always "$h" "$c/a"; cp --reflink=always "$c/a" "$c/b"
 # Three 1 GiB files on one extent: no line may hold 100 MiB of exclusive bytes.
@@ -70,7 +71,8 @@ sudo -n btrfs filesystem du -s --raw "$h" "$c" | awk "NR > 1 && \$2 > 104857600 
 rm -f "$h"
 if command -v work >/dev/null; then
     b=$c/base; git init -q "$b"; git -C "$b" -c user.name=check -c user.email=check@invalid commit -q --allow-empty -m check
-    (cd "$b" && work new check >/dev/null && work rm check >/dev/null)
+    (cd "$b" && work init >/dev/null && work new check >/dev/null && work rm check >/dev/null)
+    work forget-base "$b" >/dev/null
     echo work
 fi
 rm -rf "$c" "/workspaces/.work/.check-$$"'
