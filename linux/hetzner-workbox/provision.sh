@@ -12,6 +12,7 @@
 # Phases:
 #   host       hostname bite-cristian-hel (hostnamectl, and /etc/hosts' line for the old name)
 #   packages   apt repos for Tailscale and MongoDB 8.0, then the package list
+#   mongo      mongod as the one-member replica set rs on loopback (Bite's README), initiated once
 #   user       exedev uid 1000, zsh, sudo without a password, linger, the Mac key; once the home
 #              holds the dotfiles (unit 5), the agent links, install-bin.sh and install-node
 #   mounts     the btrfs lines of /etc/fstab get the four mount options; each is remounted
@@ -27,7 +28,7 @@ set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=common.sh
 . "$(dirname "$0")/common.sh"
 
-phases=(host packages user mounts snapshots firewall tailscale sshd rex upgrades sysctl tools)
+phases=(host packages mongo user mounts snapshots firewall tailscale sshd rex upgrades sysctl tools)
 packages="btrfs-progs btrbk mdadm nftables tailscale openssh-server cron unattended-upgrades zsh git gh
 curl jq unzip rsync sqlite3 ripgrep build-essential htop gcc-aarch64-linux-gnu
 docker.io docker-buildx docker-compose-v2 mongodb-org redis-server"
@@ -90,6 +91,24 @@ phase_packages() {
         say "ok: packages"
     fi
     systemctl enable --now mongod.service redis-server.service >/dev/null 2>&1 || true
+}
+
+mongo_eval() { mongosh --quiet --eval "$1" 2>/dev/null; }
+phase_mongo() {
+    local conf=/etc/mongod.conf bind
+    bind=$(sed -n 's/^  bindIp: *//p' "$conf")
+    [[ $bind =~ ^((127\.[0-9.]+|localhost|::1)(,|$))+$ ]] || die "$conf binds $bind, not loopback alone"
+    if ! grep -qx '  replSetName: rs' "$conf"; then
+        grep -qx '#replication:' "$conf" || die "$conf has no #replication: line to replace"
+        sed -i 's/^#replication:$/replication:\n  replSetName: rs/' "$conf"
+        systemctl restart mongod.service
+        say "mongod: replSetName rs"
+    fi
+    for _ in $(seq 30); do [[ $(mongo_eval 'db.runCommand({ ping: 1 }).ok') == 1 ]] && break; sleep 1; done
+    [[ $(mongo_eval 'db.runCommand({ ping: 1 }).ok') == 1 ]] || die "mongod does not answer"
+    if [[ $(mongo_eval 'try { rs.status().ok } catch (e) { e.codeName }') == 1 ]]; then say "ok: replica set rs"; return; fi
+    mongo_eval "rs.initiate({ _id: 'rs', members: [{ _id: 0, host: '${bind%%,*}:27017' }] }).ok" | grep -qx 1 || die "rs.initiate failed"
+    say "replica set rs initiated"
 }
 
 phase_user() {
