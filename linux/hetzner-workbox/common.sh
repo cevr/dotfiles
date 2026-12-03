@@ -8,6 +8,8 @@ HB_UID=${HB_UID:-1000}
 HB_HOME=/home/$HB_USER
 # The OS hostname: never the old box's bite-cristian, which stays up beside it (README).
 hb_hostname=bite-cristian-hel
+# The Rex server's own tailnet node: rex-<short name> (README, Access).
+hb_rex_node=rex-${hb_hostname##*-}
 # The box's Tailscale name until the cutover; then bite-cristian.
 HB_TS_NAME=${HB_TS_NAME:-bite-cristian-hel}
 # Every btrfs mount; user_subvol_rm_allowed lets the work tool delete a workspace as exedev.

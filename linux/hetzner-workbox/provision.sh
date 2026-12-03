@@ -20,7 +20,7 @@
 #   firewall   firewall.nft as /etc/nftables.conf under the stock nftables.service
 #   tailscale  tailscale up as HB_TS_NAME with TS_AUTHKEY
 #   sshd       the stock sshd: keys only, port 2222 for exedev, 22 for root until HB_ROOT_SSH=no
-#   rex        Rex from its own apt repository, and exedev's server at boot
+#   rex        Rex from its own apt repository, exedev's server at boot, on its tailnet node rex-<short name>
 #   upgrades   unattended security upgrades, no automatic reboot
 #   sysctl     workbox's inotify limits; perf_event_paranoid 1 (perf for exedev)
 #   tools      workbox/system-tools.sh shells qemu go (Ergo's pinned tools; no pwsh, README); bun at its pin
@@ -243,7 +243,21 @@ phase_rex() {
         sh "$f"
         rm -f "$f"
     fi
-    if as_user rex server status >/dev/null 2>&1; then say "ok: Rex server runs"; return; fi
+    # Rex's own tailnet node (README, Access): a user drop-in, so every start of the server joins it.
+    local dropin=$HB_HOME/.config/systemd/user/rex.service.d/tailnet.conf
+    if put_text 0644 "$dropin" "[Service]
+ExecStart=
+ExecStart=/usr/bin/rex server run --log-format text --tailscale --tailscale-hostname $hb_rex_node"; then
+        chown -R "$HB_USER:$HB_USER" "$HB_HOME/.config/systemd"
+        as_user systemctl --user daemon-reload
+    fi
+    if as_user rex server status >/dev/null 2>&1; then
+        # Never restarted here: the sessions live in the server.
+        pgrep -u "$HB_USER" -f -- "--tailscale-hostname $hb_rex_node" >/dev/null ||
+            say "rex: the running server lacks --tailscale-hostname $hb_rex_node; the drop-in takes effect at the next Rex start"
+        say "ok: Rex server runs"
+        return
+    fi
     as_user rex server install
 }
 

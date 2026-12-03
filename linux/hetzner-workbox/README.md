@@ -55,6 +55,11 @@ exedev's authorized_keys holds two keys, names only here:
 - the old workbox's exedev key, placed by hand so Ergo's run can drive verification here over the
   tailnet; temporary: it goes when the old box is cancelled (unit 10).
 
+Rex over the tailnet: node rex-hel, owner only (Rex on the phone reaches rex-hel.<tailnet>.ts.net).
+The rex phase's drop-in starts the server with --tailscale --tailscale-hostname rex-hel; the one
+sign-in is a person's, once, as exedev: rex server tailscale login prints a link to open in the
+browser. Never store or paste that link anywhere.
+
 ## Rollback
 
 For home; root is the same with @root, plus the set-default line.
