@@ -10,6 +10,7 @@
 #   WORKBOX_EXPECT_MACHINE_ID   user, tools: this machine's /etc/machine-id, recorded apart
 #                               (workbox/host-identity.sh refuses another machine)
 # Phases:
+#   host       hostname bite-cristian-hel (hostnamectl, and /etc/hosts' line for the old name)
 #   packages   apt repos for Tailscale and MongoDB 8.0, then the package list
 #   user       exedev uid 1000, zsh, sudo without a password, linger, the Mac key; once the home
 #              holds the dotfiles (unit 5), the agent links, install-bin.sh and install-node
@@ -26,7 +27,7 @@ set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=common.sh
 . "$(dirname "$0")/common.sh"
 
-phases=(packages user mounts snapshots firewall tailscale sshd rex upgrades sysctl tools)
+phases=(host packages user mounts snapshots firewall tailscale sshd rex upgrades sysctl tools)
 packages="btrfs-progs btrbk mdadm nftables tailscale openssh-server cron unattended-upgrades zsh git gh
 curl jq unzip rsync sqlite3 ripgrep build-essential htop gcc-aarch64-linux-gnu
 docker.io docker-buildx docker-compose-v2 mongodb-org redis-server"
@@ -55,6 +56,15 @@ put_text() { # mode dest text
 as_user() { runuser -u "$HB_USER" -- env HOME="$HB_HOME" USER="$HB_USER" XDG_RUNTIME_DIR="/run/user/$HB_UID" \
     ${WORKBOX_EXPECT_MACHINE_ID:+WORKBOX_EXPECT_MACHINE_ID="$WORKBOX_EXPECT_MACHINE_ID"} \
     PATH="$HB_HOME/.local/bin:$HB_HOME/.bun/bin:/usr/local/bin:/usr/bin:/bin" "$@"; }
+
+phase_host() {
+    [[ $(hostname) == "$hb_hostname" ]] || { hostnamectl set-hostname "$hb_hostname"; say "hostname $hb_hostname"; }
+    # The image's /etc/hosts names the install's hostname; rename that field only.
+    if awk '{ for (i = 2; i <= NF; i++) if ($i == "bite-cristian") f = 1 } END { exit !f }' /etc/hosts; then
+        sed -i -E 's/(\s)bite-cristian(\s|$)/\1'"$hb_hostname"'\2/g' /etc/hosts
+        say "renamed bite-cristian in /etc/hosts"
+    fi
+}
 
 phase_packages() {
     local codename missing

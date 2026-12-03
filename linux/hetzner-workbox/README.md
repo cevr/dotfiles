@@ -3,8 +3,9 @@
 The kit for the Bite workbox on a Hetzner AX102: a minimal Ubuntu 26.04 box with Rex, Tailscale
 and a btrfs with snapshots, onto which only the session data is carried so every session resumes.
 The plan behind it (2026-12-02) chose: one mirror made by installimage, five subvolumes, the same
-identity as the old box (user exedev uid 1000, /home/exedev, /workspaces, hostname bite-cristian,
-ssh on 2222), and nothing else the old box grew. Addresses are written <ipv4> and <ipv6> here; the
+identity as the old box (user exedev uid 1000, /home/exedev, /workspaces, ssh on 2222), and nothing
+else the old box grew. Its hostname is bite-cristian-hel: the old box keeps bite-cristian and stays up
+all month, and two live machines with one hostname confuse the plugins' fleet config, mail and pool. Addresses are written <ipv4> and <ipv6> here; the
 real ones never enter this public repository.
 
 | File | What it does |
@@ -94,7 +95,7 @@ OpenCode server (one memory floor), unallocated under 10% (a balance).
 | 5 | Tools and a fresh start: clones of mods, opencode, dotfiles, ergo, bite; provision.sh user; bun run daily; each gate; proves work new without the free-space figures and OpenCode without agentwork.slice | opencode --version names the old box's commits; the Ergo and Bite gates exit 0 |
 | 6 | carry.sh pass 1; rehearsal without network (sudo unshare -n): opencode session list, one session opened read-only | the session count equals the old box's; PRAGMA quick_check ok |
 | 7 | Each live session writes its handoff; work saved as refs and bundles under ~/carry; the root writes the handoff list | git bundle verify ok per repository; every handoff path exists |
-| 8 | Cutover: writers stopped on the old box; carry.sh pass 2 with the handoff list; mongodump and restore; bundles fetched; workspaces remade; crontab wake lines; the old 2222 host key; the owner moves the Tailscale name and address; opencode service start | ssh bite-workbox 'hostname; nproc' prints bite-cristian and 32 with no host-key warning; HB_SESSIONS=<n> check.sh ... 9 exits 0 |
+| 8 | Cutover: writers stopped on the old box; carry.sh pass 2 with the handoff list; mongodump and restore; bundles fetched; workspaces remade; crontab wake lines; the old 2222 host key; the owner moves the Tailscale name and address; opencode service start | ssh bite-workbox 'hostname; nproc' prints bite-cristian-hel and 32 with no host-key warning; HB_SESSIONS=<n> check.sh ... 9 exits 0 |
 | 9 | btrbk run; HB_ROOT_SSH=no provision.sh firewall sshd | ls /.snapshots shows home and root; nc -z -w3 <ipv4> 22 fails from the Mac |
 | 10 | The owner cancels the old box (irreversible); workbox/bootstrap.sh and what only it used are deleted | tailscale status shows only the Hetzner workbox |
 

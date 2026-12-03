@@ -6,6 +6,8 @@ hb_dotfiles=$(cd "$hb_dir/../.." && pwd -P)
 HB_USER=${HB_USER:-exedev}
 HB_UID=${HB_UID:-1000}
 HB_HOME=/home/$HB_USER
+# The OS hostname: never the old box's bite-cristian, which stays up beside it (README).
+hb_hostname=bite-cristian-hel
 # The box's Tailscale name until the cutover; then bite-cristian.
 HB_TS_NAME=${HB_TS_NAME:-bite-cristian-hel}
 # Every btrfs mount; user_subvol_rm_allowed lets the work tool delete a workspace as exedev.
