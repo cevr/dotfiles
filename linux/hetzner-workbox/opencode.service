@@ -1,0 +1,17 @@
+# exedev's OpenCode service at boot (linger is on), installed by provision.sh's user phase. The
+# launcher moves the server into its own scope, so this oneshot stays active after it exits. The
+# old box's unit (workbox/systemd/user) also pulls its watch timer and slices, which this box drops.
+[Unit]
+Description=OpenCode service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=PATH=%h/.bun/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/bin/opencode service start
+ExecStop=%h/.local/bin/opencode service stop
+
+[Install]
+WantedBy=default.target

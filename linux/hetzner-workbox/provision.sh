@@ -14,7 +14,8 @@
 #   packages   apt repos for Tailscale and MongoDB 8.0, then the package list
 #   mongo      mongod as the one-member replica set rs on loopback (Bite's README), initiated once
 #   user       exedev uid 1000, zsh, sudo without a password, linger, the Mac key; once the home
-#              holds the dotfiles (unit 5), the agent links; bin.list's commands and install-node from this kit
+#              holds the dotfiles (unit 5), the agent links; bin.list's commands and install-node from this kit;
+#              once OpenCode is installed, opencode.service enabled for boot (never started here)
 #   mounts     the btrfs lines of /etc/fstab get the four mount options; each is remounted
 #   snapshots  btrbk.conf, btrbk.timer hourly, a monthly btrfs scrub
 #   firewall   firewall.nft as /etc/nftables.conf under the stock nftables.service
@@ -159,6 +160,20 @@ phase_user() {
         say "user: no dotfiles checkout in the home yet; after unit 5's clone, rerun: provision.sh user"
     fi
     as_user "$HB_HOME/.local/bin/install-node"
+    # OpenCode at boot: enabled, never started or restarted here (a running server keeps its sessions).
+    if [[ ! -x $HB_HOME/.local/bin/opencode ]]; then say "ok: no OpenCode yet"; return; fi
+    if put 0644 "$hb_dir/opencode.service" "$HB_HOME/.config/systemd/user/opencode.service"; then
+        chown -R "$HB_USER:$HB_USER" "$HB_HOME/.config/systemd"
+        as_user systemctl --user daemon-reload
+    fi
+    as_user systemctl --user is-enabled --quiet opencode.service || as_user systemctl --user enable --quiet opencode.service
+    local status
+    status=$(as_user "$HB_HOME/.local/bin/opencode" service status 2>/dev/null || true)
+    if [[ -n $status && $status != stopped ]]; then
+        say "ok: opencode.service enabled; the running service is left alone, the unit takes over at the next boot"
+    else
+        say "ok: opencode.service enabled; it starts the service at the next boot"
+    fi
 }
 
 phase_mounts() {

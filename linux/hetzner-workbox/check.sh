@@ -132,6 +132,7 @@ check_9() {
     local count
     user_ts 'command -v opencode' >/dev/null 2>&1 || { skip "no opencode yet (unit 5)"; return; }
     user_ts 'opencode service status' >/dev/null 2>&1 || { bad "opencode service status"; return; }
+    user_ts 'systemctl --user is-enabled --quiet opencode.service' || { bad "opencode.service is not enabled (provision.sh user)"; return; }
     count=$(user_ts 'opencode session list 2>/dev/null | grep -c .')
     if [[ -n ${HB_SESSIONS:-} && $count != "$HB_SESSIONS" ]]; then bad "$count sessions, the old box had $HB_SESSIONS"; return; fi
     ok "opencode answers; $count session lines"

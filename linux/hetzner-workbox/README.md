@@ -1,17 +1,17 @@
 # Hetzner workbox
 
-The kit for the Bite workbox on a Hetzner AX102: a minimal Ubuntu 26.04 box with Rex, Tailscale
-and a btrfs with snapshots, onto which only the session data is carried so every session resumes.
-The plan behind it (2026-12-02) chose: one mirror made by installimage, five subvolumes, the same
-identity as the old box (user exedev uid 1000, /home/exedev, /workspaces, ssh on 2222), and nothing
-else the old box grew. Its hostname is bite-cristian-hel: the old box keeps bite-cristian and stays up
-all month, and two live machines with one hostname confuse the plugins' fleet config, mail and pool. Addresses are written <ipv4> and <ipv6> here; the
-real ones never enter this public repository.
+The kit for the Bite workbox on a Hetzner AX102: a minimal Ubuntu 26.04 box with Rex, Tailscale and a
+btrfs with snapshots, onto which only the session data is carried so every session resumes. The plan
+(2026-12-02) chose one mirror made by installimage, five subvolumes, the old box's identity (exedev
+uid 1000, /home/exedev, /workspaces, ssh on 2222), and nothing else the old box grew. The hostname is
+bite-cristian-hel: the old box keeps bite-cristian and stays up all month, and two live machines with
+one hostname confuse the plugins' fleet config, mail and pool. Addresses are written <ipv4> and <ipv6>.
 
 | File | What it does |
 | --- | --- |
 | installimage.conf | Rescue System: mdraid1 on both NVMe, ESP, /boot, 8 GiB swap, one btrfs with five subvolumes |
-| provision.sh | as root on the box: eleven idempotent phases, each runnable alone (--list) |
+| provision.sh | as root on the box: idempotent phases, each runnable alone (--list) |
+| opencode.service | exedev's OpenCode service at boot, enabled by the user phase once OpenCode is installed |
 | btrbk.conf | local read-only snapshots: home hourly (24 h, 14 d), root daily (7 d) |
 | firewall.nft | /etc/nftables.conf: only tailscale0, ICMP, Tailscale's UDP 41641 and root's 22 in |
 | check.sh | from the Mac: the nine checks against the box |
@@ -56,9 +56,8 @@ exedev's authorized_keys holds two keys, names only here:
   tailnet; temporary: it goes when the old box is cancelled (unit 10).
 
 Rex over the tailnet: node rex-hel, owner only (Rex on the phone reaches rex-hel.<tailnet>.ts.net).
-The rex phase's drop-in starts the server with --tailscale --tailscale-hostname rex-hel; the one
-sign-in is a person's, once, as exedev: rex server tailscale login prints a link to open in the
-browser. Never store or paste that link anywhere.
+The rex phase's drop-in starts the server with --tailscale --tailscale-hostname rex-hel; a person
+signs in once, as exedev: rex server tailscale login prints a link. Never store or paste that link.
 
 ## Rollback
 
@@ -139,7 +138,8 @@ OpenCode's first install (mods' README, "daily", has the detail):
 1. bun install --frozen-lockfile in ~/Developer/personal/mods and in the fork clone ~/Developer/personal/opencode.
 2. In mods: bun run daily -- --stage-only (tree, build, launcher, settings; no restart, no login request).
 3. Each account signed in on the box, in mods: bun cmd/pool/signin.ts <label>.
-4. In mods: bun run daily -- --skip-build, whose health check proves the staged build.
+4. In mods: bun run daily -- --skip-build, whose health check proves the staged build. Then
+   provision.sh user enables opencode.service, which starts the service at each boot.
 
 Still missing before a run can move:
 - The ledger (~/.local/bin/orchestrate is rebuilt from Ergo; its store is not) and baton's database.
