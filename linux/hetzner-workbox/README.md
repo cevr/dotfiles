@@ -73,7 +73,8 @@ per line, in the handoff list. Everything else stays on the old box until it is 
 
 | Kept | Dropped |
 | --- | --- |
-| exedev uid 1000, sudo, linger, zsh; the agent links, install-bin, install-node | layout.sh, btrfs raid1, the limited subvolumes and quotas, @runs |
+| exedev uid 1000, sudo, linger, zsh; the agent links, install-node | layout.sh, btrfs raid1, the limited subvolumes and quotas, @runs |
+| of workbox/bin, by ~/.config/workbox/bin.list: install-node, trash, workrift | the rest of workbox/bin (the old box's services, mosh, backups, slices, pressure) |
 | Tailscale; the stock sshd on 2222 (22 for root until unit 9) | the second sshd, bite.slice, mosh |
 | nftables firewall; unattended security upgrades, no reboot; inotify limits | every cgroup slice and memory floor we wrote; the pressure and free-space timers |
 | btrbk local snapshots; monthly scrub | the Storage Box backup, the S3 and R2 timers, aws |
@@ -83,6 +84,10 @@ per line, in the handoff list. Everything else stays on the old box until it is 
 
 Triggers to add one back: free space under 30% (one quota on /tmp), the first OOM kill of the
 OpenCode server (one memory floor), unallocated under 10% (a balance).
+
+A box provisioned before bin.list still has, in ~/.local/bin: apply-agent-settings, backup-state,
+cleanup-mosh-servers, mosh-server, workbox-check, workbox-opencode-recover, workbox-port,
+workbox-pressure, workbox-rift-storage, workbox-run. Remove those exact paths once.
 
 ## Units
 

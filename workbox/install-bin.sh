@@ -47,6 +47,11 @@ current_tree="$HOME/.local/share/opencode-prime/current.plugins"
 # point into a tree a prune takes away or into a checkout that lags.
 shell_dir="$HOME/.local/share/workbox"
 
+# A box that keeps only some of bin/'s commands names them here, one per line (the Hetzner box's
+# provision.sh writes it); without the file every command is installed, as on the exe.dev box.
+bin_list="$HOME/.config/workbox/bin.list"
+listed() { [ ! -f "$bin_list" ] || grep -qx "$1" "$bin_list"; }
+
 refused=""
 refuse() {
   printf 'install-bin: refused %s: %s\n' "$1" "$2" >&2
@@ -90,6 +95,7 @@ check_zshenv() {
 }
 
 for script in "$workbox_dir"/bin/*; do
+  listed "$(basename "$script")" || continue
   check_script "$script"
 done
 for name in zshenv zshrc; do
@@ -112,6 +118,7 @@ mkdir -p "$local_bin_dir"
 mkdir -p "$shell_dir"
 put "$workbox_dir/host-identity.sh" "$shell_dir/host-identity.sh" 644
 for script in "$workbox_dir"/bin/*; do
+  listed "$(basename "$script")" || continue
   put "$script" "$local_bin_dir/$(basename "$script")" 755
 done
 
@@ -133,7 +140,7 @@ for name in zshenv zshrc; do
   fi
 done
 
-if [ "${1:-}" = --apply ]; then
+if [ "${1:-}" = --apply ] && listed apply-agent-settings; then
   "$local_bin_dir/apply-agent-settings"
 fi
 

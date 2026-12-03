@@ -104,6 +104,25 @@ describe("install-bin.sh delivers the tree's shell files", () => {
     expect(statSync(scratchInput(installed)).mode & 0o777).toBe(0o755)
   })
 
+  test("a home with ~/.config/workbox/bin.list gets only the commands it names, and --apply runs apply-agent-settings only when named", () => {
+    const root = join(scratch, `host-${n++}`)
+    const home = join(root, "home")
+    const workbox = tree(root, "tree", {
+      "bin/workrift": "#!/bin/sh\necho tree\n",
+      "bin/mosh-server": "#!/bin/sh\necho mosh\n",
+      "bin/apply-agent-settings": "#!/bin/sh\necho applied\n",
+    })
+    mkdirSync(join(home, ".config", "workbox"), { recursive: true })
+    const apply = () => {
+      const done = spawnScratchShellFileSync(join(workbox, "install-bin.sh"), ["--apply"], input(home))
+      return { code: done.exitCode, stdout: done.stdout.toString(), installed: readdirSync(join(home, ".local", "bin")).sort() }
+    }
+    writeFileSync(join(home, ".config", "workbox", "bin.list"), "workrift\n")
+    expect(apply()).toEqual({ code: 0, stdout: "", installed: ["workrift"] })
+    rmSync(join(home, ".config", "workbox", "bin.list"))
+    expect(apply()).toEqual({ code: 0, stdout: "applied\n", installed: ["apply-agent-settings", "mosh-server", "workrift"] })
+  })
+
   test("with no link there yet, it makes them", () => {
     const { workbox, home, installed } = host()
     expect(run(workbox, home)).toEqual({ code: 0, stderr: "" })

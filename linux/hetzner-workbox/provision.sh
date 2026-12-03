@@ -14,7 +14,7 @@
 #   packages   apt repos for Tailscale and MongoDB 8.0, then the package list
 #   mongo      mongod as the one-member replica set rs on loopback (Bite's README), initiated once
 #   user       exedev uid 1000, zsh, sudo without a password, linger, the Mac key; once the home
-#              holds the dotfiles (unit 5), the agent links, install-bin.sh and install-node
+#              holds the dotfiles (unit 5), the agent links, install-bin.sh of bin.list's commands, install-node
 #   mounts     the btrfs lines of /etc/fstab get the four mount options; each is remounted
 #   snapshots  btrbk.conf, btrbk.timer hourly, a monthly btrfs scrub
 #   firewall   firewall.nft as /etc/nftables.conf under the stock nftables.service
@@ -143,6 +143,9 @@ phase_user() {
         ln -sfn "$2/AGENTS.md" "$1/.agents/AGENTS.md" && ln -sfn "$2/skills" "$1/.agents/skills" &&
         ln -sfn "$2/claude/settings.json" "$1/.claude/settings.json" &&
         ln -sfn "$2/orchestrate/budget.json" "$1/.config/orchestrate/budget.json"' sh "$HB_HOME" "$box"
+    # Only these of workbox/bin (README, Kept and dropped); install-bin.sh and the fleet update read the list.
+    put_text 0644 "$HB_HOME/.config/workbox/bin.list" $'install-node\ntrash\nworkrift' || true
+    chown -R "$HB_USER:$HB_USER" "$HB_HOME/.config/workbox"
     as_user "$box/workbox/install-bin.sh"
     as_user "$HB_HOME/.local/bin/install-node"
 }
