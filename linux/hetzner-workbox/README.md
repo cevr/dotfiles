@@ -48,6 +48,13 @@ commit, unpacked under /root) and run provision.sh from there, all phases or the
 file a phase installs comes from that tree, workbox/'s commands included (the user phase copies them
 from it); the home's dotfiles checkout is only where the agent links point.
 
+## Access
+
+exedev's authorized_keys holds two keys, names only here:
+- the Mac's key, from this kit's authorized_keys (user phase);
+- the old workbox's exedev key, placed by hand so Ergo's run can drive verification here over the
+  tailnet; temporary: it goes when the old box is cancelled (unit 10).
+
 ## Rollback
 
 For home; root is the same with @root, plus the set-default line.
