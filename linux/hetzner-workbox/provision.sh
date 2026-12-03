@@ -13,7 +13,7 @@
 #   WORKBOX_EXPECT_MACHINE_ID   user, tools: this machine's /etc/machine-id, recorded apart
 #                               (workbox/host-identity.sh refuses another machine)
 set -euo pipefail
-# shellcheck source=common.sh
+# shellcheck source-path=SCRIPTDIR source=common.sh
 . "$(dirname "$0")/common.sh"
 
 phase_help='packages   apt repos for Tailscale and MongoDB 8.0, then the package list

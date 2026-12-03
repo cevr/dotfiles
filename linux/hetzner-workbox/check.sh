@@ -1,133 +1,135 @@
 #!/usr/bin/env bash
-# Checks the Hetzner workbox's storage and system layer. Prints one line per
-# check (ok, warn, FAIL) and exits 1 on any FAIL. Run as root.
-# HB_CHECK_SKIP lists checks to leave out (test.sh: "firewall sshd backup").
-set -euo pipefail
-# shellcheck source=common.sh
+# shellcheck disable=SC2015,SC2016 # a && ok || bad; scripts in single quotes run on the box
+# Checks the Hetzner workbox from the Mac: nine checks, one line each (ok, skip,
+# FAIL), exit 1 on any FAIL. It changes nothing on the box but scratch files and
+# subvolumes under /workspaces/.check-* and ~/.check-*, which it removes.
+#
+# Usage: check.sh <host> [check...]   (checks 1 to 9; default all)
+#   <host>        ssh arguments for root's commands, as one word: root@<ipv4> until unit 9,
+#                 "-p 2222 exedev@bite-cristian" after (commands run through sudo -n)
+# Environment:
+#   HB_TS_NAME    the box's Tailscale name (default bite-cristian-hel)
+#   HB_PUBLIC     its public addresses for check 6, space-separated (<ipv4> <ipv6>)
+#   HB_PORT22     open (units 2 to 8, the default) or closed (from unit 9)
+#   HB_SESSIONS   check 9: the old box's count, by the same opencode session list | grep -c .
+set -uo pipefail
+# shellcheck source-path=SCRIPTDIR source=common.sh
 . "$(dirname "$0")/common.sh"
-hb_require_host
 
-HB_CHECK_SKIP=${HB_CHECK_SKIP:-}
-root=${HB_TARGET:-/}
+[[ $# -ge 1 && $1 != -* ]] || die "usage: check.sh <host> [check...]"
+read -r -a host <<<"$1"
+shift
+checks=("$@")
+[[ ${#checks[@]} -gt 0 ]] || checks=(1 2 3 4 5 6 7 8 9)
+ts=$HB_TS_NAME
 fails=0
-ok() { printf 'ok: %s\n' "$*"; }
-bad() { printf 'FAIL: %s\n' "$*"; fails=$((fails + 1)); }
-note() { printf 'warn: %s\n' "$*"; }
-skip() { [[ " $HB_CHECK_SKIP " == *" $1 "* ]]; }
-at() { if [[ $1 == / ]]; then echo "$root"; else echo "$HB_TARGET$1"; fi; }
+ok() { printf 'ok %s: %s\n' "$n" "$*"; }
+bad() { printf 'FAIL %s: %s\n' "$n" "$*"; fails=$((fails + 1)); }
+skip() { printf 'skip %s: %s\n' "$n" "$*"; }
+# A script on stdin, run on the box as root, or as exedev with its login PATH.
+root() { ssh -o BatchMode=yes "${host[@]}" sudo -n bash -s; }
+user() { ssh -o BatchMode=yes "${host[@]}" sudo -n -iu "$HB_USER" bash -s; }
+user_ts() { ssh -o BatchMode=yes -p 2222 "$HB_USER@$ts" "$@"; }
 
-need_root
-
-check_docker() {
-    if ! command -v dockerd >/dev/null; then note 'dockerd is not installed'; return; fi
-    local config=${HB_ETC:-/etc}/docker/daemon.json driver service cap swap expected
-    if ! python3 -c '
-import json, sys
-config = json.load(open(sys.argv[1]))
-drivers = [x for x in config.get("exec-opts", []) if x.startswith("native.cgroupdriver=")]
-sys.exit(not (config.get("cgroup-parent") == "user-jobs.slice" and drivers == ["native.cgroupdriver=systemd"]))
-' "$config" 2>/dev/null; then
-        bad "$config is missing the systemd driver or cgroup-parent=user-jobs.slice (provision.sh reserve)"
-        return
-    fi
-    driver=$(docker --host=unix:///run/docker.sock info --format '{{.CgroupDriver}}/{{.CgroupVersion}}' 2>/dev/null) || driver=
-    if [[ $driver != systemd/2 ]]; then bad "local Docker is not running with systemd cgroup v2"; return; fi
-    for service in "${hb_docker_services[@]}"; do
-        if [[ $(hb_unit_cgroup "$service") != "$hb_jobs_cgroup/$service" ]]; then
-            bad "$service is not running under $hb_jobs_cgroup"
-            return
-        fi
-    done
-    cap=$(cat "/sys/fs/cgroup$hb_jobs_cgroup/memory.max") || cap=
-    swap=$(cat "/sys/fs/cgroup$hb_jobs_cgroup/memory.swap.max") || swap=
-    expected=$(awk '/^MemTotal:/ { printf "%.0f\n", $2 * 1024 * 36 / 100 }' /proc/meminfo)
-    if [[ ! $cap =~ ^[0-9]+$ || $swap != 0 ]] || ((cap > expected || cap < expected - 1048576)); then
-        bad "$hb_jobs_cgroup does not have its 36% memory cap and swap off (memory.max=${cap:-missing}, memory.swap.max=${swap:-missing})"
-        return
-    fi
-    ok "Docker systemd/cgroup v2; engine and containerd under $hb_jobs_cgroup ($cap bytes, no swap)"
+check_1() {
+    local out
+    out=$(root <<<'grep -c "\[UU\]" /proc/mdstat; swapon --noheadings --show=NAME | grep -c .; systemctl --failed --plain --no-legend | grep -c .')
+    [[ $out == $'4\n1\n0' ]] && ok "4 arrays [UU], swap on, no failed unit" || bad "[UU] arrays, swaps, failed units: ${out//$'\n'/ }"
 }
 
-if [[ ${1:-} == docker ]]; then
-    check_docker
-    ((fails == 0))
-    exit
-fi
-
-# --- btrfs raid1 across two devices.
-if is_btrfs "$root"; then
-    devs=$(btrfs filesystem show "$root" | grep -c ' path ')
-    ((devs == 2)) && ok "btrfs on 2 devices" || bad "btrfs on $devs devices, want 2 (layout.sh)"
-    profiles=$(btrfs filesystem df "$root" | awk -F'[,:]' '$1 ~ /^(Data|Metadata|System)$/ { gsub(/ /, "", $2); print $1 "=" $2 }' | sort -u | tr '\n' ' ')
-    if [[ $profiles == *single* || $profiles == *DUP* ]]; then bad "btrfs profiles: $profiles(want RAID1)"; else ok "btrfs profiles: $profiles"; fi
-    if btrfs device stats -c "$root" >/dev/null 2>&1; then ok "btrfs device errors: none"; else bad "btrfs device stats show errors: btrfs device stats $root"; fi
-else
-    bad "$root is not btrfs"
-fi
-
-# --- Each subvolume at its mount point, and the top level nowhere.
-for pair in $hb_subvols; do
-    name=${pair%%:*}
-    mp=$(at "${pair#*:}")
-    fsr=$(mount_fsroot "$mp")
-    if [[ $fsr == "/$name" ]]; then ok "$mp is $name"; else bad "$mp is not $name (it mounts ${fsr:-nothing})"; fi
+mounts='u=$(findmnt -no UUID /)
+for m in / "$home" /tmp /workspaces /.snapshots; do
+    [ "$(findmnt -no FSTYPE,UUID --mountpoint "$m")" = "btrfs $u" ] || echo "$m is not on the one btrfs"
+    o=,$(findmnt -no OPTIONS --mountpoint "$m"),
+    for w in $(echo "$opts" | tr , " "); do
+        case $o in *,"$w",*) ;; *) echo "$m lacks $w" ;; esac
+    done
 done
-dev=$(findmnt -rn -o MAJ:MIN --mountpoint "$root")
-tops=$(findmnt -rn -o TARGET,MAJ:MIN,FSROOT | awk -v d="$dev" '$2 == d && $3 == "/" { print $1 }' | grep -v '^/var/lib/hetzner-sync/top$' || true)
-[[ -z $tops ]] && ok "no mount of the btrfs top level" || bad "the top level is mounted at: $tops (Ergo's sweep refuses a checkout it sees twice)"
-mountpoint -q /var/lib/hetzner-sync/top 2>/dev/null && note "sync.sh's top-level mount is still there: umount /var/lib/hetzner-sync/top"
+findmnt -rn -t btrfs -o TARGET,FSROOT | awk "\$2 == \"/\" { print \"top level mounted at \" \$1 }"'
+check_2() {
+    local out
+    out=$(root <<<"home=$HB_HOME opts=$hb_btrfs_opts"$'\n'"$mounts")
+    [[ -z $out ]] && ok "five subvolumes of one btrfs with $hb_btrfs_opts; top level unmounted" || bad "${out//$'\n'/; }"
+}
 
-# --- fstab: btrfs by UUID with the options; /boot and swap on md.
-if awk '$3 == "btrfs"' "$HB_FSTAB" | grep -q .; then
-    awk '$3 == "btrfs" && ($1 !~ /^UUID=/ || $4 !~ /compress=zstd:3/ || $4 !~ /noatime/ || ("," $4 ",") !~ /,user_subvol_rm_allowed,/) { exit 1 }' "$HB_FSTAB" &&
-        ok "fstab btrfs lines: UUID, compress=zstd:3, noatime, user_subvol_rm_allowed" || bad "fstab btrfs lines lack UUID= or the options (layout.sh)"
-else
-    bad "no btrfs line in $HB_FSTAB"
+rollback='set -e
+c=/workspaces/.check-$$; mkdir "$c"
+btrfs -q subvolume create "$c/v"; echo A > "$c/v/f"
+btrfs -q subvolume snapshot -r "$c/v" "$c/s"; echo B > "$c/v/f"
+btrfs -q subvolume delete "$c/v"; btrfs -q subvolume snapshot "$c/s" "$c/v"
+grep -qx A "$c/v/f"
+btrfs property set "$c/s" ro false; btrfs -q subvolume delete "$c/v" "$c/s"; rmdir "$c"'
+check_3() {
+    local out
+    out=$(user <<<"$rollback" 2>&1) && ok "snapshot, delete and restore as $HB_USER" || bad "rollback as $HB_USER: $out"
+}
+
+clones='set -e
+c=/workspaces/.check-$$; h=$HOME/.check-$$; mkdir "$c"
+head -c 1073741824 /dev/urandom > "$h"
+cp --reflink=always "$h" "$c/a"; cp --reflink=always "$c/a" "$c/b"
+# Three 1 GiB files on one extent: no line may hold 100 MiB of exclusive bytes.
+sudo -n btrfs filesystem du -s --raw "$h" "$c" | awk "NR > 1 && \$2 > 104857600 { bad = 1 } END { exit bad }"
+rm -f "$h"
+if command -v work >/dev/null; then
+    b=$c/base; git init -q "$b"; git -C "$b" commit -q --allow-empty -m check
+    (cd "$b" && work new check >/dev/null && work rm check >/dev/null)
+    echo work
 fi
-boot_src=$(mount_source "$(at /boot)")
-if [[ $(readlink -f "$boot_src") == /dev/md* ]]; then ok "/boot on $boot_src"; else bad "/boot is on ${boot_src:-nothing}, not mdraid1"; fi
-swap_md=
-for s in $(awk 'NR > 1 { print $1 }' /proc/swaps); do
-    if [[ $(readlink -f "$s") == /dev/md* ]]; then swap_md="$swap_md $s"; fi
+rm -rf "$c" "/workspaces/.work/.check-$$"'
+check_4() {
+    local out
+    out=$(user <<<"$clones" 2>&1) || { bad "reflinks: $out"; return; }
+    [[ $out == *work* ]] && ok "reflinks share bytes; work new and work rm" || ok "reflinks share bytes (no work tool yet: unit 5)"
+}
+
+newest='s=$(ls -d /.snapshots/home.* 2>/dev/null | sort | tail -n 1)
+[ -n "$s" ] || exit 1
+t=$(btrfs subvolume show "$s" | sed -n "s/^[[:space:]]*Creation time:[[:space:]]*//p")
+echo $(( $(date +%s) - $(date -d "$t" +%s) ))'
+check_5() {
+    local age
+    age=$(root <<<"$newest") || { bad "no home snapshot in /.snapshots"; return; }
+    ((age < 7200)) && ok "newest home snapshot is $((age / 60)) min old" || bad "newest home snapshot is $((age / 60)) min old"
+}
+
+check_6() {
+    [[ -n ${HB_PUBLIC:-} ]] || { skip "set HB_PUBLIC to the box's public addresses"; return; }
+    local a p want got before=$fails
+    for a in $HB_PUBLIC; do
+        for p in 22 2222 80 8228 27017; do
+            want=closed
+            [[ $p == 22 && ${HB_PORT22:-open} == open ]] && want=open
+            if nc -z -G 3 -w 3 "$a" "$p" >/dev/null 2>&1; then got=open; else got=closed; fi
+            [[ $got == "$want" ]] || bad "$a port $p is $got, want $want"
+        done
+    done
+    ((fails == before)) && ok "public ports: 22 ${HB_PORT22:-open}, 2222 80 8228 27017 closed"
+}
+
+check_7() {
+    user_ts true || { bad "ssh -p 2222 $HB_USER@$ts failed"; return; }
+    ssh -o BatchMode=yes -p 2222 "root@$ts" true 2>/dev/null && { bad "root logs in on $ts:2222"; return; }
+    ok "$HB_USER in and root refused on $ts:2222"
+}
+
+check_8() {
+    user_ts rex server status >/dev/null 2>&1 || { bad "rex server status on the box"; return; }
+    rex -S "ssh://$HB_USER@$ts:2222" ls >/dev/null 2>&1 || { bad "rex -S ssh://$HB_USER@$ts:2222 ls from the Mac"; return; }
+    ok "Rex answers on the box and from the Mac"
+}
+
+check_9() {
+    local count
+    user_ts 'command -v opencode' >/dev/null 2>&1 || { skip "no opencode yet (unit 5)"; return; }
+    user_ts 'opencode service status' >/dev/null 2>&1 || { bad "opencode service status"; return; }
+    count=$(user_ts 'opencode session list 2>/dev/null | grep -c .')
+    if [[ -n ${HB_SESSIONS:-} && $count != "$HB_SESSIONS" ]]; then bad "$count sessions, the old box had $HB_SESSIONS"; return; fi
+    ok "opencode answers; $count session lines"
+}
+
+for n in "${checks[@]}"; do
+    declare -F "check_$n" >/dev/null || die "no check $n (1 to 9)"
+    "check_$n"
 done
-swap_md=${swap_md# }
-[[ -n $swap_md ]] && ok "swap on $swap_md" || bad "no swap on mdraid1"
-for md in $(readlink -f "$boot_src") $swap_md; do
-    [[ $(readlink -f "$md") == /dev/md* ]] || continue
-    state=$(mdadm --detail "$md" | awk -F' : ' '/State :/ { print $2 }')
-    active=$(mdadm --detail "$md" | awk -F' : ' '/Active Devices/ { print $2 }')
-    if [[ $active == 2 && $state != *degraded* ]]; then ok "$md: 2 active, $state"; else bad "$md: $active active, $state"; fi
-done
-
-# --- /tmp, and reflinks where Rift needs them.
-[[ $(stat -c %a "$(at /tmp)") == 1777 ]] && ok "/tmp is 1777" || bad "/tmp mode is $(stat -c %a "$(at /tmp)")"
-for d in "$HB_HOME" "$HB_WORKSPACES"; do
-    [[ -d $d ]] || { bad "$d is missing"; continue; }
-    f=$(mktemp "$d/.hb-check.XXXXXX")
-    printf x > "$f"
-    if cp --reflink=always "$f" "$f.copy" 2>/dev/null; then ok "reflinks work in $d"; else bad "no reflinks in $d"; fi
-    rm -f "$f" "$f.copy"
-done
-# --- Simple quotas and the limited subvolumes (storage.conf).
-if ! skip storage; then
-    mode=$(cat "/sys/fs/btrfs/$(findmnt -n -o UUID -T "$HB_WORKSPACES")/qgroups/mode" 2>/dev/null || echo off)
-    [[ $mode == squota ]] && ok "btrfs simple quotas on" || bad "btrfs quotas: $mode, want squota (storage.sh enable)"
-    if out=$("$hb_dir/storage.sh" check 2>&1); then ok "storage.conf in place"; else bad "storage.conf: $(printf '%s' "$out" | tr '\n' ' ')"; fi
-fi
-owner=$(stat -c %U "$HB_HOME")
-[[ $owner == "$HB_USER" ]] && ok "$HB_HOME belongs to $HB_USER" || bad "$HB_HOME belongs to $owner"
-
-# --- The system layer.
-if ! skip firewall; then
-    nft list table inet hetzner_workbox >/dev/null 2>&1 && ok "firewall loaded" || bad "firewall table hetzner_workbox is not loaded (provision.sh firewall)"
-fi
-if ! skip sshd; then
-    listen=$(awk '/^ListenAddress/ { print $2 }' /etc/ssh/bite-workbox-sshd_config 2>/dev/null || true)
-    if [[ -n $listen ]] && ss -ltn "sport = :2222" | grep -q "$listen:2222"; then ok "sshd on $listen:2222"; else bad "no sshd on the Tailscale address :2222"; fi
-fi
-if ! skip backup; then
-    systemctl is-enabled --quiet hetzner-backup.timer 2>/dev/null && ok "backup timer enabled" || note "backup timer not enabled (provision.sh backup)"
-fi
-if ! skip docker; then check_docker; fi
-
-((fails == 0)) || { printf '%d checks failed\n' "$fails"; exit 1; }
+((fails == 0))
