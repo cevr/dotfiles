@@ -1,4 +1,4 @@
-// @reads ../linux/hetzner-workbox/RUNBOOK.md ../workbox/README.md ../workbox/bin/* ../workbox/zshenv ../workbox/zshrc
+// @reads ../workbox/README.md ../workbox/bin/* ../workbox/zshenv ../workbox/zshrc
 // workbox/install-bin.sh, as the fleet update runs it from the installed build's tree (`current.plugins/workbox/`)
 // once a build is proven: it installs that tree's commands and shell files, so the workbox's ~/.zshenv and
 // ~/.zshrc are the verified build's, whatever the live checkout holds. It runs here in a scratch HOME on a
@@ -265,10 +265,8 @@ describe("workbox-check runs the installed tree's bootstrap.sh --check", () => {
     expect({ code: ran.exitCode, stdout: ran.stdout.toString() }).toEqual({ code: 0, stdout: "tree bootstrap --check\n" })
   })
 
-  test("the README and the runbook name workbox-check, never the checkout's bootstrap.sh --check", () => {
-    for (const doc of ["../workbox/README.md", "../linux/hetzner-workbox/RUNBOOK.md"]) {
-      const text = readCheckoutFileSync(matchingInput("{../workbox/README.md,../linux/hetzner-workbox/RUNBOOK.md}", doc), "utf8")
-      expect({ doc, mirror: /dotfiles\/workbox\/bootstrap\.sh --check/.test(text), check: text.includes("workbox-check") }).toEqual({ doc, mirror: false, check: true })
-    }
+  test("the README names workbox-check, never the checkout's bootstrap.sh --check", () => {
+    const text = readCheckoutFileSync(matchingInput("../workbox/README.md"), "utf8")
+    expect({ mirror: /dotfiles\/workbox\/bootstrap\.sh --check/.test(text), check: text.includes("workbox-check") }).toEqual({ mirror: false, check: true })
   })
 })

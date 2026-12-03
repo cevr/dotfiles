@@ -6,7 +6,6 @@
 // a scratch root (WORKBOX_TOOLS_ROOT), a scratch /proc and fake dpkg, dpkg-query, apt-get, curl,
 // systemctl and systemd-binfmt on PATH; gpg, tar, perl and sha256sum are the host's own. Nothing touches
 // the real host. SYSTEM_TOOLS_UNDER_TEST names another copy of the script (a mutant, to see cases red).
-// linux/hetzner-workbox/test.sh runs the same steps for real in the Lima VM.
 import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test"
 import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
