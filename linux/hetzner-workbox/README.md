@@ -135,6 +135,12 @@ backs out until the first prompt on the new box (swap the name back, start the o
 4. Ergo on a clean module cache: go mod download in every go.mod root, else ergo build fails S104.
 5. Bite: bun install --frozen-lockfile in the base; its compile waits on the env file.
 
+OpenCode's first install (mods' README, "daily", has the detail):
+1. bun install --frozen-lockfile in ~/Developer/personal/mods and in the fork clone ~/Developer/personal/opencode.
+2. In mods: bun run daily -- --stage-only (tree, build, launcher, settings; no restart, no login request).
+3. Each account signed in on the box, in mods: bun cmd/pool/signin.ts <label>.
+4. In mods: bun run daily -- --skip-build, whose health check proves the staged build.
+
 Still missing before a run can move:
 - The ledger (~/.local/bin/orchestrate is rebuilt from Ergo; its store is not) and baton's database.
 - The session data (carry.sh) and OpenCode itself: bun run daily in mods at the verified commit.
