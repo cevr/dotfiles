@@ -23,6 +23,9 @@ ln -sf "$dotfiles_dir/claude/mods/codex/bridge/bridge.ts" "$local_bin_dir/codex-
 if [ -e "$current_tree/opencode/cmd/rex/show.ts" ]; then
   ln -sf "$current_tree/opencode/cmd/rex/show.ts" "$local_bin_dir/rex-show"
 fi
-if [ -e "$current_tree/opencode/cmd/guard/host-admit.ts" ]; then
-  ln -sf "$current_tree/opencode/cmd/guard/host-admit.ts" "$local_bin_dir/host-admit"
-fi
+for host_admit in "$current_tree/opencode/cmd/host-admit/host-admit.ts" "$current_tree/opencode/cmd/guard/host-admit.ts"; do
+  if [ -e "$host_admit" ]; then
+    ln -sf "$host_admit" "$local_bin_dir/host-admit"
+    break
+  fi
+done
