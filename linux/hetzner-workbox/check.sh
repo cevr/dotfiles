@@ -30,8 +30,10 @@ user_ts() { ssh -o BatchMode=yes -p 2222 "$HB_USER@$ts" "$@"; }
 
 check_1() {
     local out
-    out=$(root <<<'grep -c "\[UU\]" /proc/mdstat; swapon --noheadings --show=NAME | grep -c .; systemctl --failed --plain --no-legend | grep -c .')
-    [[ $out == $'3\n1\n0' ]] && ok "3 arrays [UU], swap on, no failed unit" || bad "[UU] arrays, swaps, failed units: ${out//$'\n'/ }"
+    out=$(root <<<'grep -c "\[UU\]" /proc/mdstat; swapon --noheadings --show=NAME | grep -c .; systemctl --failed --plain --no-legend | grep -c .
+sysctl -n kernel.perf_event_paranoid kernel.apparmor_restrict_unprivileged_userns')
+    [[ $out == $'3\n1\n0\n1\n0' ]] && ok "3 arrays [UU], swap on, no failed unit; perf_event_paranoid 1, apparmor userns restriction 0" ||
+        bad "[UU] arrays, swaps, failed units, perf_event_paranoid, apparmor_restrict_unprivileged_userns: ${out//$'\n'/ }"
 }
 
 mounts='u=$(findmnt -no UUID /)
@@ -136,7 +138,9 @@ check_9() {
     user_ts 'systemctl --user is-enabled --quiet opencode.service' || { bad "opencode.service is not enabled (provision.sh user)"; return; }
     count=$(user_ts 'opencode session list 2>/dev/null | grep -c .')
     if [[ -n ${HB_SESSIONS:-} && $count != "$HB_SESSIONS" ]]; then bad "$count sessions, the old box had $HB_SESSIONS"; return; fi
-    ok "opencode answers; $count session lines"
+    local how=uncompared
+    [[ -z ${HB_SESSIONS:-} ]] || how="as the old box"
+    ok "opencode answers; $count session lines, $how"
 }
 
 for n in "${checks[@]}"; do

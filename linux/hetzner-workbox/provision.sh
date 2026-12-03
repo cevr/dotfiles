@@ -23,7 +23,8 @@
 #   sshd       the stock sshd: keys only, port 2222 for exedev, 22 for root until HB_ROOT_SSH=no
 #   rex        Rex from its own apt repository, exedev's server at boot, on its tailnet node rex-<short name>
 #   upgrades   unattended security upgrades, no automatic reboot
-#   sysctl     workbox's inotify limits; perf_event_paranoid 1 (perf for exedev)
+#   sysctl     workbox's inotify limits; perf_event_paranoid 1 (perf for exedev);
+#              apparmor_restrict_unprivileged_userns 0 (Ergo's namespace sandbox)
 #   tools      workbox/system-tools.sh shells qemu go (Ergo's pinned tools; no pwsh, README); bun and agy at their pins
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=common.sh
@@ -291,12 +292,15 @@ APT::Periodic::Unattended-Upgrade "1";' || say "ok: unattended upgrades"
 }
 
 phase_sysctl() {
-    local conf=/etc/sysctl.d/90-inotify.conf perf=/etc/sysctl.d/90-perf.conf
+    local conf=/etc/sysctl.d/90-inotify.conf perf=/etc/sysctl.d/90-perf.conf userns=/etc/sysctl.d/90-userns.conf
     put 0644 "$hb_dotfiles/workbox/systemd/sysctl.d/90-inotify.conf" "$conf" || say "ok: $conf"
     # perf stat as a normal user: Ergo's verification counts instructions (README).
     put_text 0644 "$perf" 'kernel.perf_event_paranoid = 1' || say "ok: $perf"
+    # Ergo's test sandbox is an unprivileged user+mount namespace, which Ubuntu's AppArmor default denies.
+    put_text 0644 "$userns" 'kernel.apparmor_restrict_unprivileged_userns = 0' || say "ok: $userns"
     sysctl -q -p "$conf"
     sysctl -q -p "$perf"
+    sysctl -q -p "$userns"
 }
 
 phase_tools() {
