@@ -59,6 +59,6 @@ grep . <<<"$list" | rsync -aHAX -r --inplace --no-whole-file --info=stats1 -e "$
 on_dst() { if [[ $dst == *:* ]]; then $ssh_cmd "${dst%%:*}" "$1"; else bash -c "$1"; fi; }
 here=$(cd "$src" && xargs -d '\n' sha256sum <<<"$dbs")
 there=$(on_dst "cd '${dst#*:}' && xargs -d '\n' sha256sum" <<<"$dbs")
-[[ $here == "$there" ]] || { echo "carry: databases differ"; diff <(echo "$here") <(echo "$there"); exit 1; } >&2
+[[ $here == "$there" ]] || { echo "carry: databases differ"; diff /dev/fd/3 /dev/fd/4 3<<<"$here" 4<<<"$there"; exit 1; } >&2
 grep -v -e '-wal$' <<<"$dbs" | on_dst "cd '${dst#*:}' && while read -r f; do printf '%s: ' \"\$f\"; sqlite3 -readonly \"\$f\" 'PRAGMA quick_check'; done"
 echo "carry: $(grep -c . <<<"$dbs") database files equal on both sides"

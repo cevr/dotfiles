@@ -4,7 +4,7 @@
 # and root's ssh on 22 is dropped on the way in; with HB_ROOT_SSH=no
 # (unit 9) provision.sh leaves the 22 line out. Docker's published ports go
 # through the forward chain, which this leaves to Docker: publish them on
-# 127.0.0.1 only. Only this table is replaced, never Docker's or Tailscale's.
+# the loopback address only. Only this table is replaced, never Docker's or Tailscale's.
 table inet hetzner_workbox
 delete table inet hetzner_workbox
 
