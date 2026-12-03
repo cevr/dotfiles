@@ -90,10 +90,20 @@ check_5() {
     ((age < 7200)) && ok "newest home snapshot is $((age / 60)) min old" || bad "newest home snapshot is $((age / 60)) min old"
 }
 
+# Whether this machine has a route to an address (the Mac may have no IPv6 one).
+routed() {
+    if command -v ip >/dev/null; then ip route get "$1" >/dev/null 2>&1; return; fi
+    local fam=-inet
+    [[ $1 == *:* ]] && fam=-inet6
+    # macOS route exits 0 on "not in table"; a route names its interface.
+    route -n get "$fam" "$1" 2>/dev/null | grep -q 'interface:'
+}
 check_6() {
     [[ -n ${HB_PUBLIC:-} ]] || { skip "set HB_PUBLIC to the box's public addresses"; return; }
-    local a p want got before=$fails
+    local a p want got before=$fails tried=0
     for a in $HB_PUBLIC; do
+        routed "$a" || { skip "$a skipped: no route"; continue; }
+        tried=1
         for p in 22 2222 80 8228 27017; do
             want=closed
             [[ $p == 22 && ${HB_PORT22:-open} == open ]] && want=open
@@ -101,7 +111,7 @@ check_6() {
             [[ $got == "$want" ]] || bad "$a port $p is $got, want $want"
         done
     done
-    ((fails == before)) && ok "public ports: 22 ${HB_PORT22:-open}, 2222 80 8228 27017 closed"
+    ((tried && fails == before)) && ok "public ports: 22 ${HB_PORT22:-open}, 2222 80 8228 27017 closed"
 }
 
 check_7() {
