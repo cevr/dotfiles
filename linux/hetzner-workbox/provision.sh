@@ -22,7 +22,7 @@
 #   sshd       the stock sshd: keys only, port 2222 for exedev, 22 for root until HB_ROOT_SSH=no
 #   rex        Rex from its own apt repository, and exedev's server at boot
 #   upgrades   unattended security upgrades, no automatic reboot
-#   sysctl     workbox's inotify limits
+#   sysctl     workbox's inotify limits; perf_event_paranoid 1 (perf for exedev)
 #   tools      workbox/system-tools.sh shells qemu go (Ergo's pinned tools; no pwsh, README); bun at its pin
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=common.sh
@@ -30,7 +30,7 @@ set -euo pipefail
 
 phases=(host packages mongo user mounts snapshots firewall tailscale sshd rex upgrades sysctl tools)
 packages="btrfs-progs btrbk mdadm nftables tailscale openssh-server cron unattended-upgrades zsh git gh
-curl jq unzip rsync sqlite3 ripgrep build-essential htop gcc-aarch64-linux-gnu
+curl jq unzip rsync sqlite3 ripgrep build-essential htop gcc-aarch64-linux-gnu linux-tools-generic
 docker.io docker-buildx docker-compose-v2 mongodb-org redis-server"
 HB_ROOT_SSH=${HB_ROOT_SSH:-yes}
 
@@ -80,6 +80,9 @@ phase_packages() {
     # MongoDB 8.0 publishes no server for resolute (26.04) yet; noble's build depends only on libraries 26.04 has.
     put_text 0644 /etc/apt/sources.list.d/mongodb-org-8.0.list \
         'deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse' || true
+    # perf: linux-tools-generic follows linux-image-generic to each new kernel; the running kernel's
+    # own build is added in case the image booted one older than the newest.
+    packages+=" linux-tools-$(uname -r)"
     # shellcheck disable=SC2086 # a word list
     missing=$(for p in $packages; do dpkg-query -W -f='${db:Status-Abbrev}' "$p" 2>/dev/null | grep -q '^ii' || echo "$p"; done)
     if [[ -n $missing ]]; then
@@ -244,9 +247,12 @@ APT::Periodic::Unattended-Upgrade "1";' || say "ok: unattended upgrades"
 }
 
 phase_sysctl() {
-    local conf=/etc/sysctl.d/90-inotify.conf
+    local conf=/etc/sysctl.d/90-inotify.conf perf=/etc/sysctl.d/90-perf.conf
     put 0644 "$hb_dotfiles/workbox/systemd/sysctl.d/90-inotify.conf" "$conf" || say "ok: $conf"
+    # perf stat as a normal user: Ergo's verification counts instructions (README).
+    put_text 0644 "$perf" 'kernel.perf_event_paranoid = 1' || say "ok: $perf"
     sysctl -q -p "$conf"
+    sysctl -q -p "$perf"
 }
 
 phase_tools() {

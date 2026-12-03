@@ -76,7 +76,7 @@ per line, in the handoff list. Everything else stays on the old box until it is 
 | exedev uid 1000, sudo, linger, zsh; the agent links, install-node; bun at workbox/pins.conf's pin (the OpenCode fork's; Bite's packageManager pins an older bun, so Bite runs on the newer one here) | layout.sh, btrfs raid1, the limited subvolumes and quotas, @runs |
 | of workbox/bin, by ~/.config/workbox/bin.list: install-node, trash, workrift | the rest of workbox/bin (the old box's services, mosh, backups, slices, pressure) |
 | Tailscale; the stock sshd on 2222 (22 for root until unit 9) | the second sshd, bite.slice, mosh |
-| nftables firewall; unattended security upgrades, no reboot; inotify limits | every cgroup slice and memory floor we wrote; the pressure and free-space timers |
+| nftables firewall; unattended security upgrades, no reboot; inotify limits; perf (linux-tools-generic) with kernel.perf_event_paranoid=1, so Ergo's verification runs count instructions as exedev | every cgroup slice and memory floor we wrote; the pressure and free-space timers |
 | btrbk local snapshots; monthly scrub | the Storage Box backup, the S3 and R2 timers, aws |
 | Rex; Docker, MongoDB 8.0 (replica set rs), Redis; Go, qemu-user-binfmt (26.04 has no qemu-user-static), fish/ksh/mksh | Syncthing, nginx, Sideshow, film-lab, t3code, teamclaude, executor |
 | | PowerShell: add back when fork-checks run on this box (they run on the Mac; Microsoft's 26.04 repo needs its 2025 key pinned) |
