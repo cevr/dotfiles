@@ -24,7 +24,7 @@
 #   rex        Rex from its own apt repository, exedev's server at boot, on its tailnet node rex-<short name>
 #   upgrades   unattended security upgrades, no automatic reboot
 #   sysctl     workbox's inotify limits; perf_event_paranoid 1 (perf for exedev)
-#   tools      workbox/system-tools.sh shells qemu go (Ergo's pinned tools; no pwsh, README); bun at its pin
+#   tools      workbox/system-tools.sh shells qemu go (Ergo's pinned tools; no pwsh, README); bun and agy at their pins
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=common.sh
 . "$(dirname "$0")/common.sh"
@@ -294,12 +294,17 @@ phase_sysctl() {
 
 phase_tools() {
     "$hb_dotfiles/workbox/system-tools.sh" shells qemu go
-    # bun for exedev at workbox/pins.conf's pin, where bun.sh's installer would put it.
     # shellcheck source-path=SCRIPTDIR source=../../workbox/pins.conf
     . "$hb_dotfiles/workbox/pins.conf"
+    [[ $(dpkg --print-architecture) == amd64 ]] || die "bun and agy are pinned for amd64 only"
+    tools_bun
+    tools_agy
+}
+
+# bun for exedev at workbox/pins.conf's pin, where bun.sh's installer would put it.
+tools_bun() {
     local bun=$HB_HOME/.bun/bin/bun d
     if [[ -x $bun && $("$bun" --version) == "$BUN_VERSION" ]]; then say "ok: bun $BUN_VERSION"; return; fi
-    [[ $(dpkg --print-architecture) == amd64 ]] || die "bun is pinned for amd64 only"
     d=$(mktemp -d)
     curl -fsSL --retry 3 "https://github.com/oven-sh/bun/releases/download/bun-v$BUN_VERSION/bun-linux-x64.zip" -o "$d/bun.zip"
     printf '%s  %s\n' "$BUN_SHA256" "$d/bun.zip" | sha256sum -c --quiet || die "bun's zip does not match BUN_SHA256"
@@ -309,6 +314,24 @@ phase_tools() {
     chown -R "$HB_USER:$HB_USER" "$HB_HOME/.bun"
     rm -rf "$d"
     say "installed bun $BUN_VERSION"
+}
+
+# Antigravity's CLI for exedev at ~/.local/bin/agy, where Google's installer puts it, without its
+# PATH line. agy updates itself, so a version at the pin or newer (sort -V) is left alone.
+tools_agy() {
+    local agy=$HB_HOME/.local/bin/agy want=${AGY_VERSION%%-*} have d
+    have=$(as_user "$agy" --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -n 1 || true)
+    if [[ -n $have && $(printf '%s\n%s\n' "$want" "$have" | sort -V | head -n 1) == "$want" ]]; then
+        say "ok: agy $have (pin $want)"
+        return
+    fi
+    d=$(mktemp -d)
+    curl -fsSL --retry 3 "https://storage.googleapis.com/antigravity-public/antigravity-cli/$AGY_VERSION/linux-x64/cli_linux_x64.tar.gz" -o "$d/agy.tar.gz"
+    printf '%s  %s\n' "$AGY_SHA512" "$d/agy.tar.gz" | sha512sum -c --quiet || die "agy's tarball does not match AGY_SHA512"
+    tar -xzf "$d/agy.tar.gz" -C "$d" antigravity
+    install -D -o "$HB_USER" -g "$HB_USER" -m 755 "$d/antigravity" "$agy"
+    rm -rf "$d"
+    say "installed agy $want"
 }
 
 for p in "${phases[@]}"; do
