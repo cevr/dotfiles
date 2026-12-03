@@ -43,6 +43,11 @@ TS_AUTHKEY is a one-off key from the tailnet's admin console, read by tailscale 
 WORKBOX_EXPECT_MACHINE_ID is the box's /etc/machine-id, recorded apart: workbox/host-identity.sh
 refuses any other machine for the user and tools phases.
 
+To update the box: copy the kit tree of one commit to it as root (git archive of dotfiles at that
+commit, unpacked under /root) and run provision.sh from there, all phases or the changed ones. Every
+file a phase installs comes from that tree, workbox/'s commands included (the user phase copies them
+from it); the home's dotfiles checkout is only where the agent links point.
+
 ## Rollback
 
 For home; root is the same with @root, plus the set-default line.
