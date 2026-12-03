@@ -21,7 +21,7 @@
 #   rex        Rex from its own apt repository, and exedev's server at boot
 #   upgrades   unattended security upgrades, no automatic reboot
 #   sysctl     workbox's inotify limits
-#   tools      workbox/system-tools.sh shells qemu go pwsh (Ergo's pinned tools)
+#   tools      workbox/system-tools.sh shells qemu go (Ergo's pinned tools; no pwsh, README)
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=common.sh
 . "$(dirname "$0")/common.sh"
@@ -218,7 +218,7 @@ phase_sysctl() {
 }
 
 phase_tools() {
-    "$hb_dotfiles/workbox/system-tools.sh" shells qemu go pwsh
+    "$hb_dotfiles/workbox/system-tools.sh" shells qemu go
 }
 
 for p in "${phases[@]}"; do
