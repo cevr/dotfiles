@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# Provisions the Hetzner workbox, as root, after installimage (installimage.conf).
-# Idempotent: each phase checks before it changes, so a rerun is safe, and each
-# runs alone by name. Secrets and addresses come from the environment, never
-# from the repository.
-#
+# Provisions the Hetzner workbox, as root, after installimage. Idempotent: each phase checks before
+# it changes and runs alone by name. Secrets and addresses come from the environment, never the repo.
 # Usage: sudo [VAR=...] provision.sh [phase...]   (default: every phase, in order)
 #        provision.sh --list | --help              (prints the phases, does nothing)
 # Environment:
@@ -12,29 +9,30 @@
 #   HB_ROOT_SSH=no              firewall, sshd: close root's ssh on 22 (unit 9)
 #   WORKBOX_EXPECT_MACHINE_ID   user, tools: this machine's /etc/machine-id, recorded apart
 #                               (workbox/host-identity.sh refuses another machine)
+# Phases:
+#   packages   apt repos for Tailscale and MongoDB 8.0, then the package list
+#   user       exedev uid 1000, zsh, sudo without a password, linger, the Mac key; once the home
+#              holds the dotfiles (unit 5), the agent links, install-bin.sh and install-node
+#   mounts     the btrfs lines of /etc/fstab get the four mount options; each is remounted
+#   snapshots  btrbk.conf, btrbk.timer hourly, a monthly btrfs scrub
+#   firewall   firewall.nft as /etc/nftables.conf under the stock nftables.service
+#   tailscale  tailscale up as HB_TS_NAME with TS_AUTHKEY
+#   sshd       the stock sshd: keys only, port 2222 for exedev, 22 for root until HB_ROOT_SSH=no
+#   rex        Rex from its own apt repository, and exedev's server at boot
+#   upgrades   unattended security upgrades, no automatic reboot
+#   sysctl     workbox's inotify limits
+#   tools      workbox/system-tools.sh shells qemu go pwsh (Ergo's pinned tools)
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=common.sh
 . "$(dirname "$0")/common.sh"
 
-phase_help='packages   apt repos for Tailscale and MongoDB 8.0, then the package list
-user       exedev uid 1000, zsh, sudo without a password, linger, the Mac key; once the home
-           holds the dotfiles (unit 5), the agent links, install-bin.sh and install-node
-mounts     the btrfs lines of /etc/fstab get the four mount options; each is remounted
-snapshots  btrbk.conf, btrbk.timer hourly, a monthly btrfs scrub
-firewall   firewall.nft as /etc/nftables.conf under the stock nftables.service
-tailscale  tailscale up as HB_TS_NAME with TS_AUTHKEY
-sshd       the stock sshd: keys only, port 2222 for exedev, 22 for root until HB_ROOT_SSH=no
-rex        Rex from its own apt repository, and exedev'"'"'s server at boot
-upgrades   unattended security upgrades, no automatic reboot
-sysctl     workbox'"'"'s inotify limits
-tools      workbox/system-tools.sh shells qemu go pwsh (Ergo'"'"'s pinned tools)'
 phases=(packages user mounts snapshots firewall tailscale sshd rex upgrades sysctl tools)
 packages="btrfs-progs btrbk mdadm nftables tailscale openssh-server cron unattended-upgrades zsh git gh
 curl jq unzip rsync sqlite3 ripgrep build-essential htop gcc-aarch64-linux-gnu
 docker.io docker-buildx docker-compose-v2 mongodb-org redis-server"
 HB_ROOT_SSH=${HB_ROOT_SSH:-yes}
 
-case ${1:-} in -h | --help | --list) printf '%s\n' "$phase_help"; exit 0 ;; esac
+case ${1:-} in -h | --help | --list) sed -n '/^# Phases:/,/^set /s/^#  \{0,1\}//p' "$0"; exit 0 ;; esac
 [[ $# -gt 0 ]] && phases=("$@")
 [[ $(id -u) == 0 ]] || die "run as root"
 

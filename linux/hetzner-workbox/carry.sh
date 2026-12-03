@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-# Carries the session data from the old workbox's home to the new one (plan section 5), run on the
-# old box as exedev with the Mac's agent forwarded (ssh -A bite-workbox). Pass 1 runs while
-# everything works, from a read-only snapshot of the home; pass 2 at the cutover, with every writer
-# stopped, sends what changed plus the logins, then compares the databases. Beyond the session data
-# it carries only the paths a handoff list names (one per line, relative to <source>); a handoff
-# names no login, since pass 1 sends it early.
-#
+# Carries the session data from the old workbox's home to the new one, on the old box as exedev with
+# the Mac's agent forwarded (ssh -A). Pass 1 copies a read-only snapshot while all works; pass 2, at
+# the cutover with the writers stopped, adds the logins and compares the databases. Beyond that it
+# carries only the handoff list's paths (one per line, relative to <source>; never a login).
 # Usage: carry.sh [--dry-run] 1|2 <source> <target> [handoff-list]
 #   e.g. carry.sh 1 /home/exedev exedev@bite-cristian-hel:/home/exedev ~/carry/handoffs.txt
 #   --dry-run    print each path's size and the total; change nothing
@@ -13,7 +10,7 @@
 set -euo pipefail
 dry=0
 [[ ${1:-} == --dry-run ]] && { dry=1; shift; }
-[[ $# -ge 3 && $1 =~ ^[12]$ ]] || { sed -n '9,12p' "$0" >&2; exit 2; }
+[[ $# -ge 3 && $1 =~ ^[12]$ ]] || { sed -n '6,9p' "$0" >&2; exit 2; }
 pass=$1 src=${2%/} dst=${3%/} handoffs=${4:-}
 ssh_cmd=${CARRY_SSH:-ssh -p 2222}
 paths=".local/share/opencode .local/state/opencode .local/state/opencode-* .local/state/baton

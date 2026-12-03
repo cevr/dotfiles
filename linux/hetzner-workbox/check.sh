@@ -1,16 +1,13 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2015,SC2016 # a && ok || bad; scripts in single quotes run on the box
-# Checks the Hetzner workbox from the Mac: nine checks, one line each (ok, skip,
-# FAIL), exit 1 on any FAIL. It changes nothing on the box but scratch files and
-# subvolumes under /workspaces/.check-* and ~/.check-*, which it removes.
-#
+# The nine checks of the Hetzner workbox, from the Mac: one line each (ok, skip, FAIL), exit 1 on a
+# FAIL. It changes nothing on the box but scratch files under ~/.check-* and /workspaces/.check-*.
 # Usage: check.sh <host> [check...]   (checks 1 to 9; default all)
 #   <host>        ssh arguments for root's commands, as one word: root@<ipv4> until unit 9,
 #                 "-p 2222 exedev@bite-cristian" after (commands run through sudo -n)
 # Environment:
 #   HB_TS_NAME    the box's Tailscale name (default bite-cristian-hel)
-#   HB_PUBLIC     its public addresses for check 6, space-separated (<ipv4> <ipv6>)
-#   HB_PORT22     open (units 2 to 8, the default) or closed (from unit 9)
+#   HB_PUBLIC     check 6: its public addresses (<ipv4> <ipv6>); HB_PORT22=closed from unit 9
 #   HB_SESSIONS   check 9: the old box's count, by the same opencode session list | grep -c .
 set -uo pipefail
 # shellcheck source-path=SCRIPTDIR source=common.sh
