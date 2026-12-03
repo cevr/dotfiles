@@ -69,7 +69,7 @@ cp --reflink=always "$h" "$c/a"; cp --reflink=always "$c/a" "$c/b"
 sudo -n btrfs filesystem du -s --raw "$h" "$c" | awk "NR > 1 && \$2 > 104857600 { bad = 1 } END { exit bad }"
 rm -f "$h"
 if command -v work >/dev/null; then
-    b=$c/base; git init -q "$b"; git -C "$b" commit -q --allow-empty -m check
+    b=$c/base; git init -q "$b"; git -C "$b" -c user.name=check -c user.email=check@invalid commit -q --allow-empty -m check
     (cd "$b" && work new check >/dev/null && work rm check >/dev/null)
     echo work
 fi
