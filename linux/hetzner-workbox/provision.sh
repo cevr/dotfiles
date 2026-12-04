@@ -11,7 +11,7 @@
 #                               (workbox/host-identity.sh refuses another machine)
 # Phases:
 #   host       hostname bite-cristian-hel (hostnamectl, and /etc/hosts' line for the old name)
-#   packages   apt repos for Tailscale and MongoDB 8.0, then the package list
+#   packages   apt repos for Tailscale and MongoDB 8.0, then the package list (libasound2t64: Leaf's libasound.so.2)
 #   mongo      mongod as the one-member replica set rs on loopback (Bite's README), initiated once
 #   user       exedev uid 1000, zsh, sudo without a password, linger, the Mac key; once the home
 #              holds the dotfiles (unit 5), the agent links (.agents, .claude, budget.json); bin.list's commands and install-node from this kit;
@@ -25,7 +25,7 @@
 #   upgrades   unattended security upgrades, no automatic reboot
 #   sysctl     workbox's inotify limits; perf_event_paranoid 1 (perf for exedev);
 #              apparmor_restrict_unprivileged_userns 0 (Ergo's namespace sandbox)
-#   tools      workbox/system-tools.sh shells qemu go (Ergo's pinned tools; no pwsh, README); bun and agy at their pins
+#   tools      workbox/system-tools.sh shells qemu go (Ergo's pinned tools; no pwsh, README); bun, agy and leaf at their pins
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=common.sh
 . "$(dirname "$0")/common.sh"
@@ -34,7 +34,7 @@ phases=(host packages mongo user mounts snapshots firewall tailscale sshd rex up
 # bubblewrap (bwrap) and clang: host programs Ergo's repository declares (its gate's sandbox tests).
 packages="btrfs-progs btrbk mdadm nftables tailscale openssh-server cron unattended-upgrades zsh git gh
 curl jq unzip rsync sqlite3 ripgrep build-essential htop gcc-aarch64-linux-gnu linux-tools-generic bubblewrap clang
-docker.io docker-buildx docker-compose-v2 mongodb-org redis-server"
+docker.io docker-buildx docker-compose-v2 mongodb-org redis-server libasound2t64"
 HB_ROOT_SSH=${HB_ROOT_SSH:-yes}
 
 case ${1:-} in -h | --help | --list) sed -n '/^# Phases:/,/^set /s/^#  \{0,1\}//p' "$0"; exit 0 ;; esac
@@ -308,9 +308,10 @@ phase_tools() {
     "$hb_dotfiles/workbox/system-tools.sh" shells qemu go
     # shellcheck source-path=SCRIPTDIR source=../../workbox/pins.conf
     . "$hb_dotfiles/workbox/pins.conf"
-    [[ $(dpkg --print-architecture) == amd64 ]] || die "bun and agy are pinned for amd64 only"
+    [[ $(dpkg --print-architecture) == amd64 ]] || die "bun, agy and leaf are pinned for amd64 only"
     tools_bun
     tools_agy
+    tools_leaf
 }
 
 # bun for exedev at workbox/pins.conf's pin, where bun.sh's installer would put it.
@@ -344,6 +345,20 @@ tools_agy() {
     install -D -o "$HB_USER" -g "$HB_USER" -m 755 "$d/antigravity" "$agy"
     rm -rf "$d"
     say "installed agy $want"
+}
+
+# Leaf for exedev at ~/.local/bin/leaf, at the pin exactly (mods/leaf accepts only 0.18.x). Its
+# libasound.so.2 comes from the packages phase (libasound2t64).
+tools_leaf() {
+    local leaf=$HB_HOME/.local/bin/leaf d
+    if [[ $(as_user "$leaf" version 2>/dev/null) == "leaf $LEAF_VERSION" ]]; then say "ok: leaf $LEAF_VERSION"; return; fi
+    d=$(mktemp -d)
+    curl -fsSL --retry 3 "https://github.com/DeepanshuMishraa/leaf/releases/download/v$LEAF_VERSION/leaf-x86_64-unknown-linux-gnu.tar.gz" -o "$d/leaf.tar.gz"
+    printf '%s  %s\n' "$LEAF_SHA256" "$d/leaf.tar.gz" | sha256sum -c --quiet || die "leaf's tarball does not match LEAF_SHA256"
+    tar -xzf "$d/leaf.tar.gz" -C "$d" leaf
+    install -D -o "$HB_USER" -g "$HB_USER" -m 755 "$d/leaf" "$leaf"
+    rm -rf "$d"
+    say "installed leaf $LEAF_VERSION"
 }
 
 for p in "${phases[@]}"; do

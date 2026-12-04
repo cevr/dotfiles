@@ -88,7 +88,7 @@ per line, in the handoff list. Everything else stays on the old box until it is 
 
 | Kept | Dropped |
 | --- | --- |
-| exedev uid 1000, sudo, linger, zsh; the agent links, install-node; bun and agy at workbox/pins.conf's pins (bun is the OpenCode fork's; Bite's packageManager pins an older bun, so Bite runs on the newer one here) | layout.sh, btrfs raid1, the limited subvolumes and quotas, @runs |
+| exedev uid 1000, sudo, linger, zsh; the agent links, install-node; bun, agy and leaf at workbox/pins.conf's pins, with libasound2t64 for leaf (bun is the OpenCode fork's; Bite's packageManager pins an older bun, so Bite runs on the newer one here) | layout.sh, btrfs raid1, the limited subvolumes and quotas, @runs |
 | of workbox/bin, by ~/.config/workbox/bin.list: install-node, trash, workrift | the rest of workbox/bin (the old box's services, mosh, backups, slices, pressure) |
 | Tailscale; the stock sshd on 2222 (22 for root until unit 9) | the second sshd, bite.slice, mosh |
 | nftables firewall; unattended security upgrades, no reboot; inotify limits; perf (linux-tools-generic) with kernel.perf_event_paranoid=1, so Ergo's verification runs count instructions as exedev; kernel.apparmor_restrict_unprivileged_userns=0, since Ergo's test sandbox is an unprivileged user+mount namespace that Ubuntu's AppArmor default denies | every cgroup slice and memory floor we wrote; the pressure and free-space timers |

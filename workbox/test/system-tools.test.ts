@@ -509,11 +509,13 @@ describe("pins.conf is the one place the pins are typed", () => {
     expect(goSha).toMatch(/^[0-9a-f]{64}$/)
     expect(keyFingerprint).toMatch(/^[0-9A-F]{40}$/)
     for (const arch of ["amd64", "arm64"]) expect(pin(`BTRFS_PROGS_SHA256_${arch}`)).toMatch(/^[0-9a-f]{64}$/)
+    expect(pin("LEAF_VERSION")).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(pin("LEAF_SHA256")).toMatch(/^[0-9a-f]{64}$/)
   })
 
-  test("no other file in the repository holds the Go sha, the key fingerprint, the Go version or the btrfs-progs package and sha", () => {
+  test("no other file in the repository holds the Go sha, the key fingerprint, the Go version, the btrfs-progs package and sha or Leaf's sha", () => {
     const spaced = keyFingerprint.match(/.{4}/g)?.join(" ") ?? keyFingerprint
-    const needles = [goSha, keyFingerprint, spaced, pin("BTRFS_PROGS_SHA256_amd64"), pin("BTRFS_PROGS_SHA256_arm64"), btrfsDeb, btrfsDebOf("arm64"), `go${goVersion}`, `go-${goVersion}`, `Go ${goVersion}`, `GO_VERSION=${goVersion}`]
+    const needles = [goSha, keyFingerprint, spaced, pin("BTRFS_PROGS_SHA256_amd64"), pin("BTRFS_PROGS_SHA256_arm64"), btrfsDeb, btrfsDebOf("arm64"), pin("LEAF_SHA256"), `go${goVersion}`, `go-${goVersion}`, `Go ${goVersion}`, `GO_VERSION=${goVersion}`]
     // Tracked and untracked (not ignored) files: a pin typed into a new file counts too. Exit 1: none.
     const found = Bun.spawnSync(
       ["git", "grep", "--untracked", "-I", "-n", "-F", ...needles.flatMap((needle) => ["-e", needle]), "--", ".", ":(exclude)workbox/pins.conf"],
