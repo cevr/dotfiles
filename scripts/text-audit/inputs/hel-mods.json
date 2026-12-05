@@ -1,0 +1,111 @@
+{
+ "repository": "https://github.com/cevr/mods",
+ "fork": "/workspaces/text-eval/fork",
+ "model": "anthropic/claude-opus-5-5#medium",
+ "agent": "implementor",
+ "relay": {
+  "provider": "anthropic",
+  "upstream": "https://api.anthropic.com/v1"
+ },
+ "plugins": [
+  {
+   "package": "/workspaces/text-eval/mods/cmd/orchestrate",
+   "options": {
+    "ledgerStore": "{home}/.local/state/orchestrate/ledger.db",
+    "ledgerBinary": "/home/exedev/.local/bin/orchestrate"
+   }
+  },
+  {
+   "package": "/workspaces/text-eval/mods/cmd/status",
+   "options": {
+    "ledgerStore": "{home}/.local/state/orchestrate/ledger.db",
+    "ledgerBinary": "/home/exedev/.local/bin/orchestrate"
+   }
+  },
+  {
+   "package": "/workspaces/text-eval/mods/cmd/queue",
+   "options": {
+    "dir": "{home}/.local/state/opencode-queue"
+   }
+  },
+  {
+   "package": "/workspaces/text-eval/mods/cmd/wake",
+   "options": {
+    "backstop": "off"
+   }
+  },
+  "/workspaces/text-eval/mods/cmd/guard",
+  "/workspaces/text-eval/mods/cmd/mail",
+  "/workspaces/text-eval/mods/cmd/questions",
+  "/workspaces/text-eval/mods/cmd/escape",
+  "/workspaces/text-eval/mods/cmd/tool-names",
+  "/workspaces/text-eval/mods/cmd/skills",
+  "/workspaces/text-eval/mods/cmd/memory",
+  "/workspaces/text-eval/mods/cmd/cache",
+  "/workspaces/text-eval/mods/cmd/idle-compact",
+  "/workspaces/text-eval/mods/cmd/model-next",
+  "/workspaces/text-eval/mods/cmd/auto-title",
+  "/workspaces/text-eval/mods/cmd/git",
+  "/workspaces/text-eval/mods/cmd/kernel",
+  "/workspaces/text-eval/mods/cmd/stall",
+  "/workspaces/text-eval/mods/cmd/leaf"
+ ],
+ "replicates": 3,
+ "out": "/workspaces/text-eval/out/mods",
+ "tasks": [
+  {
+   "id": "mods-leaf-rex1",
+   "base": "cdec744ecad26ad0f808976c635faee78c2cadfa",
+   "conditions": {
+    "C": "7e07d82d074de763708d6ff8f10a25c05b9137c4",
+    "B": "b12c6c2663f88d22fcf166eada20062edb264aea",
+    "A": "dbc1a6f0da275b5cae5766dfb3fb9c5c7ed2b322",
+    "A0": "240c6fa5ae66d13e87d5b6ffe12ba3229f2b8b46"
+   },
+   "prompt": "On Rex 1.0 a pane gets no REX_SESSION. Make a Leaf token press open Leaf beside the pane there (the pane is told to Rex's tool by its block), and make a press on a host with no Leaf ask Rex for nothing and say so. The two red tests in mods/prime/opencode (leaf-pane-rex1.test.ts, leaf-pane-no-leaf.test.ts) are the acceptance; do not change them. Commit your work.",
+   "acceptance": "bun test ./mods/prime/opencode/leaf-pane-rex1.test.ts ./mods/prime/opencode/leaf-pane-no-leaf.test.ts",
+   "home": ".eval-home",
+   "wallMinutes": 30,
+   "turns": 80,
+   "setup": "bun install --frozen-lockfile && bun scripts/link-fork.ts",
+   "env": {
+    "OPENCODE_DEV": "/workspaces/text-eval/fork"
+   },
+   "wrapper": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-q",
+    "-p",
+    "MemoryMax=8G"
+   ]
+  },
+  {
+   "id": "mods-untracked-signin",
+   "base": "a69d72bcb814be3c7356d341584e8a91e7731165",
+   "conditions": {
+    "C": "7d8372f9a2d42a3b6bfa3ee04aaf1216214ca654",
+    "B": "f3efc2cafc1adde4bce15876e9c10ddb026ba903",
+    "A": "8a84a3e336b9c44932f5aaa2a011077f5339b15b",
+    "A0": "b93f4922ecf9e602699a3ff3c0ec39c599ab3479"
+   },
+   "prompt": "An untracked provider's status line tells the reader how to sign in. Make it give the provider's own sign-in step from the provider's data (for Antigravity: bun cmd/pool/signin.ts agy:<label>), and the host's `opencode auth login` only for a provider whose data names none. The red test added to mods/orchestrate/pool-status.test.ts is the acceptance; do not change it. Commit your work.",
+   "acceptance": "bun test ./mods/orchestrate/pool-status.test.ts",
+   "home": ".eval-home",
+   "wallMinutes": 30,
+   "turns": 80,
+   "setup": "bun install --frozen-lockfile && bun scripts/link-fork.ts",
+   "env": {
+    "OPENCODE_DEV": "/workspaces/text-eval/fork"
+   },
+   "wrapper": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-q",
+    "-p",
+    "MemoryMax=8G"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "repository": "https://github.com/cevr/dotfiles",
+ "fork": "/Users/cvr/Developer/personal/.work/opencode/pin-41ff1994",
+ "model": "anthropic/claude-opus-5-5#medium",
+ "agent": "implementor",
+ "relay": {
+  "provider": "anthropic",
+  "upstream": "https://api.anthropic.com/v1"
+ },
+ "plugins": [
+  {
+   "package": "/Users/cvr/Developer/personal/.text-eval/mods/cmd/orchestrate",
+   "options": {
+    "ledgerStore": "{home}/.local/state/orchestrate/ledger.db",
+    "ledgerBinary": "/Users/cvr/.local/bin/orchestrate"
+   }
+  },
+  {
+   "package": "/Users/cvr/Developer/personal/.text-eval/mods/cmd/status",
+   "options": {
+    "ledgerStore": "{home}/.local/state/orchestrate/ledger.db",
+    "ledgerBinary": "/Users/cvr/.local/bin/orchestrate"
+   }
+  },
+  {
+   "package": "/Users/cvr/Developer/personal/.text-eval/mods/cmd/queue",
+   "options": {
+    "dir": "{home}/.local/state/opencode-queue"
+   }
+  },
+  {
+   "package": "/Users/cvr/Developer/personal/.text-eval/mods/cmd/wake",
+   "options": {
+    "backstop": "off"
+   }
+  },
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/guard",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/mail",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/questions",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/escape",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/tool-names",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/skills",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/memory",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/cache",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/idle-compact",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/model-next",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/auto-title",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/git",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/kernel",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/stall",
+  "/Users/cvr/Developer/personal/.text-eval/mods/cmd/leaf"
+ ],
+ "replicates": 3,
+ "out": "/Users/cvr/Developer/personal/.text-eval/out/dotfiles",
+ "tasks": [
+  {
+   "id": "dotfiles-reclaim-gc",
+   "base": "e571719aa89af98dcf7dea3dc81790e90bacc26e",
+   "conditions": {
+    "C": "d733cd29ae6134411ce989b5e027ba6d7dc0733e",
+    "B": "16689299232e37ca764133fcd55205e29a9f63aa",
+    "A": "61824041479a4cdfc9da1956f1abf81eb5b2b974"
+   },
+   "prompt": "The reclaim survey holds work's trash with no command. Make it offer `work gc -older 24h` for work's trash, run from its base, and never offer -idle; keep the skill's words true to the script. The red test in skills/reclaim/scripts/survey.test.ts is the acceptance; do not change it. Commit your work.",
+   "acceptance": "bun test ./skills/reclaim/scripts/survey.test.ts",
+   "home": ".eval-home",
+   "wallMinutes": 30,
+   "turns": 80
+  }
+ ]
+}
