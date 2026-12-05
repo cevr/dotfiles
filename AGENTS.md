@@ -47,6 +47,6 @@
 - Ask the user for what is genuinely theirs with an async question, not a "What I need from you" section in the reply: a preference, an irreversible or external action, access you lack. Ask it the moment you know it, give each question the assumption you work on meanwhile, and keep going. One concrete action per question: exactly what to do, where (which site, app, file or person), and what to send back. Write "Log into CommBank NetBank and export Jan to Jun 2026 as CSV, then drop it in `inbox/`", not "I need the bank data".
 - Put the quickest or most blocking question first.
 - After a big task, ask about the automations worth setting up.
-- A subagent asks the orchestrator first, never the owner (owner, 2026-11-19: "the orchestrator has more higher level knowledge … the questions it asks are too contextual for me to answer").
+- A subagent asks the orchestrator first, never the owner (owner: "the orchestrator has more higher level knowledge … the questions it asks are too contextual for me to answer").
 - Only where no async question tool exists (Claude Code, Codex) end the turn with a short numbered **"What I need from you"** section instead, held to the same rules.
 - Where no record of work in flight exists (Claude Code, Codex), end with a brief list of what still runs.
