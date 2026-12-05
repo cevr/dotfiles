@@ -2,19 +2,25 @@
 // Inventory of the agent-facing prose in dotfiles and mods: one row per tracked file, with its
 // bytes, kind and how it reaches an agent, then the totals and what a fresh session carries.
 // Usage: bun scripts/text-audit/inventory.ts --dotfiles <dir> --mods <dir> --out <tsv> [--observed <ids file>]
+//          [--skip <prefix>] [--audit <tsv> --run-in mods|dotfiles]
+// Each row carries a unique line (40+ characters that no other inventoried file of either repo holds),
+// or "no unique line". --audit writes the eval's leak-audit inventory (path, unique) for a run in one
+// repo: the other repo's files as that run's home installs them; files with no unique line are named
+// on stdout. --skip leaves out tracked paths under a prefix (a condition's .eval-home/).
 // It reads tracked files only (git ls-files) plus, for the listing a session sees, the SKILL.md
 // frontmatter of the live skills folder; it prints no file content.
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
-type Row = { repo: string; path: string; bytes: number; kind: string; load: string; alwaysBytes: number; owner: string; note: string };
+type Row = { repo: string; path: string; bytes: number; kind: string; load: string; alwaysBytes: number; owner: string; note: string; unique?: string };
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(name);
   return i < 0 ? undefined : process.argv[i + 1];
 };
+const skipped = process.argv.flatMap((a, i) => (process.argv[i - 1] === '--skip' ? [a] : []));
 const tracked = (dir: string) =>
-  Bun.spawnSync(['git', 'ls-files', '-z'], { cwd: dir }).stdout.toString().split('\0').filter(Boolean);
+  Bun.spawnSync(['git', 'ls-files', '-z'], { cwd: dir }).stdout.toString().split('\0').filter((p) => p && !skipped.some((s) => p.startsWith(s)));
 const size = (file: string) => (existsSync(file) ? statSync(file).size : 0);
 const bytes = (text: string) => Buffer.byteLength(text);
 
@@ -38,6 +44,37 @@ export function frontmatter(text: string) {
     return v.replace(/^(["'])([\s\S]*)\1$/, '$2');
   };
   return { name: field('name'), description: field('description'), listed: !/^disable-model-invocation:\s*true\s*$/m.test(body) };
+}
+
+
+/** The marker a row with no unique line carries in the unique column. */
+export const NO_UNIQUE = 'no unique line';
+
+/**
+ * For each file, a line of it (trimmed, 40+ characters) that no other file holds anywhere, a SKILL.md's
+ * description first (the part of it a session's skill listing shows); undefined when it has none.
+ */
+export function uniqueLines(texts: ReadonlyMap<string, string>): Map<string, string | undefined> {
+  const all = [...texts];
+  const out = new Map<string, string | undefined>();
+  for (const [path, text] of all) {
+    const lines = text.split('\n').map((l) => l.trim());
+    const fm = basename(path) === 'SKILL.md' ? /^---\n([\s\S]*?)\n---/.exec(text)?.[1] : undefined;
+    const described = fm === undefined ? undefined : /^description:[ \t]*(.*)$/m.exec(fm);
+    const head = described === null || described === undefined ? [] : [/^[>|]-?$|^$/.test(described[1].trim()) ? (fm!.slice(described.index + described[0].length).split('\n')[1] ?? '').trim() : described[1].trim().replace(/^(["'])([\s\S]*)\1$/, '$2')];
+    const candidates = [...new Set([...head, ...lines])].filter((l) => l.length >= 40 && !l.includes('\t'));
+    out.set(path, candidates.find((c) => all.every(([other, body]) => other === path || !body.includes(c))));
+  }
+  return out;
+}
+
+/** Where a file of `repo` sits in a replicate run in `runIn`: its own path, or the home path a session's setup links it to; undefined when it never reaches that run. */
+export function auditPath(repo: string, path: string, runIn: string): string | undefined {
+  if (repo === runIn) return path;
+  if (repo !== 'dotfiles') return undefined;
+  if (path === 'AGENTS.md') return '.claude/CLAUDE.md';
+  const skill = /^skills\/([^/.][^/]*)\//.exec(path);
+  return skill ? '.claude/' + path : undefined;
 }
 
 const PROSE = /\.(md|mdc|mdx)$/;
@@ -158,8 +195,22 @@ if (import.meta.main) {
   const mods = arg('--mods')!;
   const out = arg('--out')!;
   const rows = [...dotfilesRows(dot), ...modsRows(mods)];
-  const head = ['repo', 'path', 'bytes', 'kind', 'load', 'always_bytes', 'owner', 'note'].join('\t');
-  writeFileSync(out, [head, ...rows.map((r) => [r.repo, r.path, r.bytes, r.kind, r.load, r.alwaysBytes, r.owner, r.note].join('\t'))].join('\n') + '\n');
+  const unique = uniqueLines(new Map(rows.map((r) => [r.repo + ':' + r.path, readFileSync(join(r.repo === 'mods' ? mods : dot, r.path), 'utf8')])));
+  for (const r of rows) r.unique = unique.get(r.repo + ':' + r.path);
+  const head = ['repo', 'path', 'bytes', 'kind', 'load', 'always_bytes', 'owner', 'note', 'unique'].join('\t');
+  writeFileSync(out, [head, ...rows.map((r) => [r.repo, r.path, r.bytes, r.kind, r.load, r.alwaysBytes, r.owner, r.note, r.unique ?? NO_UNIQUE].join('\t'))].join('\n') + '\n');
+  const none = rows.filter((r) => r.unique === undefined);
+  console.log('# no unique line (' + none.length + ' of ' + rows.length + '): ' + none.map((r) => r.repo + ':' + r.path).join(' '));
+  const audit = arg('--audit');
+  if (audit) {
+    const runIn = arg('--run-in')!;
+    const kept = rows.flatMap((r) => {
+      const at = auditPath(r.repo, r.path, runIn);
+      return at === undefined || r.unique === undefined ? [] : [at + '\t' + r.unique];
+    });
+    writeFileSync(audit, ['path\tunique', ...kept].join('\n') + '\n');
+    console.log('# audit inventory for a run in ' + runIn + ': ' + kept.length + ' rows; left out for no unique line: ' + none.filter((r) => auditPath(r.repo, r.path, runIn) !== undefined).map((r) => r.repo + ':' + r.path).join(' '));
+  }
   const lines = ['# totals: repo, kind, load, files, bytes, always_bytes', ...totals(rows)];
 
   // What a fresh session carries. The rule is the fork's (packages/core/src/instruction-discovery.ts:
