@@ -24,7 +24,6 @@
 - Bun preferred; pnpm fallback for legacy.
 - Run full gate (lint/typecheck/tests) between logical units and before handoff. CI red: fix til green.
 - New deps: quick health check (recent releases, adoption).
-- Bite PRs: assign and request review from `andrewgoupil`, `antwandaher` and `narminmolina` unless told otherwise.
 - "Undo" reverts only your own last edit to that file. Uncommitted work stays.
 
 ## Isolated workspaces

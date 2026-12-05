@@ -35,6 +35,7 @@ Create the pull request
 12. Add change-shape evidence when the change affects runtime flow, state, ownership, or module boundaries.
 13. Embed the proof in the PR body (§Proof).
 14. Apply each requested person to each requested assignee and reviewer role.
+15. Bite PRs: assign and request review from `andrewgoupil`, `antwandaher` and `narminmolina` unless told otherwise.
 
 ## PR Body Format
 
