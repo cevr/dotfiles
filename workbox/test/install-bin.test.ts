@@ -1,4 +1,4 @@
-// @reads ../workbox/README.md ../workbox/bin/* ../workbox/zshenv ../workbox/zshrc
+// @reads ../workbox/README.md ../workbox/bin/* ../workbox/zshenv ../workbox/zshrc ../local-bin.sh
 // workbox/install-bin.sh, as the fleet update runs it from the installed build's tree (`current.plugins/workbox/`)
 // once a build is proven: it installs that tree's commands and shell files, so the workbox's ~/.zshenv and
 // ~/.zshrc are the verified build's, whatever the live checkout holds. It runs here in a scratch HOME on a
@@ -288,4 +288,73 @@ describe("workbox-check runs the installed tree's bootstrap.sh --check", () => {
     const text = readCheckoutFileSync(matchingInput("../workbox/README.md"), "utf8")
     expect({ mirror: /dotfiles\/workbox\/bootstrap\.sh --check/.test(text), check: text.includes("workbox-check") }).toEqual({ mirror: false, check: true })
   })
+})
+
+// host-admit moved to its own folder of the mods tree (cmd/host-admit/host-admit.ts); older trees keep it under
+// cmd/guard. Both installers (install-bin.sh here, local-bin.sh on the Mac) link ~/.local/bin/host-admit from the
+// installed tree's own folder when it is there, else from the guard's, and make no link when neither is there.
+describe("host-admit is linked from its own folder of the installed tree, else from the guard's", () => {
+  const NEW = join("opencode", "cmd", "host-admit", "host-admit.ts")
+  const OLD = join("opencode", "cmd", "guard", "host-admit.ts")
+
+  /** The installed tree under `home` holding `files` (paths under current.plugins). */
+  const installedTree = (home: string, files: ReadonlyArray<string>) => {
+    const current = join(home, ".local", "share", "opencode-prime", "current.plugins")
+    for (const file of files) {
+      mkdirSync(join(current, file, ".."), { recursive: true })
+      writeFileSync(join(current, file), "// host-admit\n")
+    }
+    return current
+  }
+
+  /** Where ~/.local/bin/host-admit points, or "none". */
+  const hostAdmit = (home: string) => {
+    const link = join(home, ".local", "bin", "host-admit")
+    try {
+      return lstatSync(scratchInput(link)).isSymbolicLink() ? readlinkSync(link) : "file"
+    } catch {
+      return "none"
+    }
+  }
+
+  /** local-bin.sh, copied into a scratch dotfiles folder and run with HOME at `home`. */
+  const localBin = (home: string) => {
+    const dotfiles = join(home, "..", "dotfiles")
+    mkdirSync(dotfiles, { recursive: true })
+    const script = writeScratchScript(join(dotfiles, "local-bin.sh"), readCheckoutFileSync(matchingInput("../local-bin.sh"), "utf8"))
+    const done = spawnScratchShellFileSync(script, [], input(home))
+    return { code: done.exitCode, stderr: done.stderr.toString() }
+  }
+
+  const installers = {
+    "install-bin.sh": () => {
+      const { workbox, home } = host()
+      return { home, install: () => run(workbox, home) }
+    },
+    "local-bin.sh": () => {
+      const root = join(scratch, `local-bin-${n++}`)
+      const home = join(root, "home")
+      mkdirSync(home, { recursive: true })
+      return { home, install: () => localBin(home) }
+    },
+  }
+
+  for (const [name, make] of Object.entries(installers)) {
+    test(`${name}: both folders link the new one, only the guard's links the old one, neither makes no link`, () => {
+      const both = make()
+      const current = installedTree(both.home, [NEW, OLD])
+      expect(both.install()).toEqual({ code: 0, stderr: "" })
+      const onlyOld = make()
+      const oldTree = installedTree(onlyOld.home, [OLD])
+      expect(onlyOld.install()).toEqual({ code: 0, stderr: "" })
+      const neither = make()
+      installedTree(neither.home, [])
+      expect(neither.install()).toEqual({ code: 0, stderr: "" })
+      expect({ both: hostAdmit(both.home), onlyOld: hostAdmit(onlyOld.home), neither: hostAdmit(neither.home) }).toEqual({
+        both: join(current, NEW),
+        onlyOld: join(oldTree, OLD),
+        neither: "none",
+      })
+    })
+  }
 })
