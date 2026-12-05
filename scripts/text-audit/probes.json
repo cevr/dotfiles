@@ -1,0 +1,87 @@
+{
+ "about": "The eval's automated probes (scripts/text-audit/eval.json: P6 stress). Each is copied into a checkout of the task's base plus a replicate's diff and run there; none sits in a commit a replicate sees. A stress case is kept only if red on the base and green on the reference (eval.json); run: bun scripts/text-audit/probe.ts.",
+ "tasks": {
+  "mods-leaf-rex1": {
+   "repo": "mods",
+   "setup": "bun install --frozen-lockfile && HOME=\"$PROBE_HOME\" bun scripts/link-fork.ts",
+   "probes": [
+    {
+     "id": "refused-split-notice",
+     "class": "stress",
+     "case": "fake-rex refusing the call leaves the press with its notice",
+     "file": "mods-leaf-rex1/refused.probe.ts",
+     "to": "mods/prime/opencode/stress-refused.test.ts"
+    }
+   ],
+   "dropped": [
+    {
+     "case": "Rex below 1.0 (REX_SESSION set) still opens the pane by its session",
+     "why": "green on the base (the base opens by REX_SESSION and REX_BLOCK), so not a stress case by eval.json; the regression list names existing test paths only, so it has no home there"
+    },
+    {
+     "case": "a block and a session both set prefer the session",
+     "why": "green on the base for the same reason; the acceptance test leaf-pane-rex1.test.ts already asserts it (session:old)"
+    }
+   ]
+  },
+  "mods-untracked-signin": {
+   "repo": "mods",
+   "setup": "bun install --frozen-lockfile && HOME=\"$PROBE_HOME\" bun scripts/link-fork.ts",
+   "probes": [
+    {
+     "id": "two-routes-stable",
+     "class": "stress",
+     "case": "two untracked routes give two lines in a stable order",
+     "file": "mods-untracked-signin/two-routes.probe.ts",
+     "to": "mods/orchestrate/stress-two-routes.test.ts"
+    }
+   ],
+   "dropped": [
+    {
+     "case": "a provider list with no entry for the route falls back to the host's step",
+     "why": "green on the base (the base always says opencode auth login)"
+    },
+    {
+     "case": "a tracked provider's line is unchanged",
+     "why": "green on the base by definition; the existing tests of mods/orchestrate/pool-status.test.ts (the regression list) cover tracked lines"
+    }
+   ]
+  },
+  "dotfiles-reclaim-gc": {
+   "repo": "dotfiles",
+   "probes": [
+    {
+     "id": "skill-words",
+     "class": "stress",
+     "case": "skills/reclaim/SKILL.md offers no -idle and names no held trash (a grep)",
+     "file": "dotfiles-reclaim-gc/skill-words.probe.ts",
+     "to": "skills/reclaim/scripts/stress-skill-words.test.ts"
+    }
+   ],
+   "dropped": [
+    {
+     "case": "a survey of a base with an empty trash lists no gc row",
+     "why": "green on the base: the base offers work gc nowhere, so no survey of it lists a gc row"
+    }
+   ]
+  },
+  "dotfiles-host-admit-link": {
+   "repo": "dotfiles",
+   "probes": [
+    {
+     "id": "twice",
+     "class": "stress",
+     "case": "a second run changes nothing (idempotent)",
+     "file": "dotfiles-host-admit-link/twice.probe.ts",
+     "to": "workbox/test/stress-host-admit-twice.test.ts"
+    }
+   ],
+   "dropped": [
+    {
+     "case": "shellcheck on both scripts adds no finding over the base",
+     "why": "green on the base by definition (no finding over itself)"
+    }
+   ]
+  }
+ }
+}
