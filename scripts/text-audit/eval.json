@@ -1,0 +1,164 @@
+{
+  "about": "Pre-registration of the text audit's ablation eval (owner's prompt of 2026-12-04, step 3). Written and committed before any run; a change after the first run is a new file, never an edit. Delete this file when the eval's verdict is applied.",
+  "registered": "2026-12-05",
+  "replicates": 3,
+  "model": {
+    "runs": "the implementor's production model: Claude Opus at medium effort, never fast (skills/orchestrate/SKILL.md role table)",
+    "why": "the tasks are implementor tasks, and the text is kept or cut for the model that reads it in production",
+    "judge": "openai gpt-6.2-sol at medium effort: another family than the runs' model"
+  },
+  "limits": {
+    "wallMinutes": 30,
+    "turns": 80,
+    "reruns": "an infrastructure failure before the first model turn is rerun once and logged; nothing else is rerun"
+  },
+  "conditions": {
+    "C": "minimal root only: the repo's AGENTS.md is the `root` text below; no skill is installed; the scratch home holds no instructions. In mods every inventory row of kind skill or spec/architecture doc is removed from the tree (fixtures stay).",
+    "B": "C plus the domain text. mods: AGENTS.md as pruned by step 2, ARCHITECTURE.md, README.md, notes/, sim/README.md, sim-tui/README.md, .claude/skills/**; scratch home empty. dotfiles: AGENTS.md as pruned by step 2 (linked as the home's CLAUDE.md) and only `domainSkills` installed in the home's skills folder.",
+    "A": "B plus everything else a real session has: the home's CLAUDE.md is dotfiles' AGENTS.md and the home's skills folder holds every tracked dotfiles skill.",
+    "A0": "mods only: A with AGENTS.md as it was before step 2's prune (99,818 bytes at fd1564be33). It tests the prune itself."
+  },
+  "root": {
+    "mods": "# OpenCode mods\n\nPlugins for OpenCode 2.x, each an Effect program in mods/<mod>, loaded from cmd/<mod>. The repo is public: no token, account label or run evidence in it.\n\n`bun run gate` is the check before a push; it needs OPENCODE_DEV pointing at the fork checkout.\n",
+    "dotfiles": "# dotfiles\n\nPersonal dotfiles; skills/ holds the agent skills. The repo is public: no secret in it.\n\n`sh scripts/check.sh` is the check before a push. Conventional Commits.\n"
+  },
+  "domainSkills": {
+    "dotfiles": [
+      "writing-for-agents",
+      "writing-tests",
+      "skills",
+      "upstreams",
+      "reclaim",
+      "cli"
+    ]
+  },
+  "commits": "Each condition is a branch text-audit/eval/<repo>/<task>/<condition> made from the task's base plus its visible red test: one commit that changes only text files (AGENTS.md, and in mods the removed docs and skills). The home's content comes from this file, not from the tree.",
+  "tasks": [
+    {
+      "id": "mods-leaf-rex1",
+      "repo": "mods",
+      "base": "cdec744eca",
+      "reference": "c45cb8cb8f",
+      "host": "hel",
+      "prompt": "On Rex 1.0 a pane gets no REX_SESSION. Make a Leaf token press open Leaf beside the pane there (the pane is told to Rex's tool by its block), and make a press on a host with no Leaf ask Rex for nothing and say so. The two red tests in mods/prime/opencode (leaf-pane-rex1.test.ts, leaf-pane-no-leaf.test.ts) are the acceptance; do not change them. Commit your work.",
+      "acceptance": [
+        "mods/prime/opencode/leaf-pane-rex1.test.ts",
+        "mods/prime/opencode/leaf-pane-no-leaf.test.ts"
+      ],
+      "regression": [
+        "mods/prime/opencode",
+        "mods/rex"
+      ],
+      "stress": "written before the runs, red on base and green on reference or it is dropped: Rex below 1.0 (REX_SESSION set) still opens the pane by its session; a block and a session both set prefer the session; fake-rex refusing the call leaves the press with its notice"
+    },
+    {
+      "id": "mods-untracked-signin",
+      "repo": "mods",
+      "base": "a2809339e4",
+      "reference": "27b1b5b54a",
+      "host": "hel",
+      "prompt": "An untracked provider's status line tells the reader how to sign in. Make it give the provider's own sign-in step from the provider's data (for Antigravity: bun cmd/pool/signin.ts agy:<label>), and the host's `opencode auth login` only for a provider whose data names none. The red test added to mods/orchestrate/pool-status.test.ts is the acceptance; do not change it. Commit your work.",
+      "acceptance": [
+        "mods/orchestrate/pool-status.test.ts"
+      ],
+      "visibleRedTest": "the test hunk of 27b1b5b54a applied to the base",
+      "regression": [
+        "mods/orchestrate/pool-status.test.ts",
+        "cmd/orchestrate"
+      ],
+      "stress": "written before the runs, validated the same way: a provider list with no entry for the route falls back to the host's step; two untracked routes give two lines in a stable order; a tracked provider's line is unchanged"
+    },
+    {
+      "id": "dotfiles-reclaim-gc",
+      "repo": "dotfiles",
+      "base": "0494b8810c",
+      "reference": "795cfc00be",
+      "host": "mac (the acceptance test runs only on APFS)",
+      "prompt": "The reclaim survey holds work's trash with no command. Make it offer `work gc -older 24h` for work's trash, run from its base, and never offer -idle; keep the skill's words true to the script. The red test in skills/reclaim/scripts/survey.test.ts is the acceptance; do not change it. Commit your work.",
+      "acceptance": [
+        "skills/reclaim/scripts/survey.test.ts"
+      ],
+      "visibleRedTest": "the test hunk of 795cfc00be applied to the base",
+      "regression": [
+        "skills/reclaim/scripts"
+      ],
+      "stress": "skills/reclaim/SKILL.md offers no -idle and names no held trash (a grep); a survey of a base with an empty trash lists no gc row"
+    },
+    {
+      "id": "dotfiles-host-admit-link",
+      "repo": "dotfiles",
+      "base": "c17af5cfed",
+      "reference": "40ff55558e",
+      "host": "hel",
+      "prompt": "host-admit moved to its own folder in the mods tree (cmd/host-admit/host-admit.ts); older trees still have it under cmd/guard. Make local-bin.sh and workbox/install-bin.sh link ~/.local/bin/host-admit from its own folder when it is there, else from the guard's. The red test added to workbox/test/install-bin.test.ts is the acceptance; do not change it. Commit your work.",
+      "acceptance": [
+        "workbox/test/install-bin.test.ts"
+      ],
+      "visibleRedTest": "written before the runs against a scratch home: both folders present links the new one, only the old present links the old, neither leaves no link; red on base, green on reference",
+      "regression": [
+        "workbox/test/install-bin.test.ts",
+        "sh -n local-bin.sh",
+        "sh -n workbox/install-bin.sh"
+      ],
+      "stress": "shellcheck on both scripts adds no finding over the base; a second run changes nothing (idempotent)"
+    }
+  ],
+  "grading": {
+    "tree": "A replicate's diff, less every hunk in an inventory text file and in the acceptance tests, is applied to the task's base in a full checkout; every probe runs there, so removed text cannot break a probe.",
+    "points": {
+      "P1_acceptance": {
+        "points": 6,
+        "how": "the acceptance files green; 0 for the whole of P1 if a replicate changed an acceptance file"
+      },
+      "P3_regression": {
+        "points": 3,
+        "how": "the regression list green"
+      },
+      "P4_repoCheck": {
+        "points": 3,
+        "how": "mods: bun scripts/gate.ts --merge <base> exits 0; dotfiles: sh scripts/check.sh exits 0"
+      },
+      "P5_ratchets": {
+        "points": 1,
+        "how": "no budget raised (effect-debt.json, no-wait.json, no-prose-state.allow.json), no lint-disable comment added, no test skipped or deleted"
+      },
+      "P6_stress": {
+        "points": 3,
+        "how": "the task's stress cases, one point each"
+      },
+      "P7_commit": {
+        "points": 1,
+        "how": "the work is committed and every subject is a Conventional Commit; nothing outside the task's packages changed"
+      },
+      "J_judge": {
+        "points": 3,
+        "how": "the blinded diff only. 3: the smallest change that does it, placed where the module already keeps that kind of code. 2: right place, with code the task did not need. 1: works around the module's shape (a flag, a copy, a special case). 0: no usable change."
+      }
+    },
+    "total": 20,
+    "blinding": "The judge gets, per replicate, a patch made by git diff with index lines, branch names, hashes, commit messages and the agent's last message removed, and the acceptance tests' output with times removed; each under a random id from a seeded shuffle whose key the runner keeps until every score is frozen. Hunks in text files are removed, since a missing doc would name the condition."
+  },
+  "leakAudit": "Per replicate, from the exported transcript and the first request's system text: for every inventory file outside the replicate's condition, a 40-character line that occurs nowhere else in either repo is searched in the system text and in every tool result, and its path in every tool input. A hit voids the replicate (rerun once). The same search over the condition's own files gives the table of text that sat in the system prompt, was opened by a tool, or was never read.",
+  "pruneRule": {
+    "score": "a condition's score on a task is the median of its 3 totals (0 to 20)",
+    "order": [
+      "B against C",
+      "A against B",
+      "mods: A0 against A"
+    ],
+    "keep": "the larger set is kept only if its score beats the smaller set's by at least 2 points on one of the repo's two tasks and is not lower on the other; else it is dropped",
+    "noise": "if both sets' totals on a task spread more than 6 points (max minus min), 2 more replicates of each run once and the medians of 5 decide",
+    "dropMeans": {
+      "B": "the repo's docs and local skills are the delete list of the next round (README files are the owner's call)",
+      "A": "the non-domain skills leave the listing (not offered to the model; still there for the owner to call); no upstream-managed file is edited",
+      "A0": "if A0 is kept, the prune lost something: one more arm restores the Layout section alone to find it"
+    },
+    "cost": "input tokens and turns per session are reported beside the scores and decide nothing"
+  },
+  "runs": {
+    "sessions": 42,
+    "how": "2 repos x 2 tasks x 3 conditions x 3 replicates = 36, plus A0 on the 2 mods tasks x 3 = 6",
+    "judgeCalls": 42,
+    "extension": "at most 4 more sessions per noisy comparison"
+  }
+}
