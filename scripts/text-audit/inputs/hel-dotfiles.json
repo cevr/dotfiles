@@ -34,7 +34,6 @@
     "backstop": "off"
    }
   },
-  "/workspaces/text-eval/mods/cmd/guard",
   "/workspaces/text-eval/mods/cmd/mail",
   "/workspaces/text-eval/mods/cmd/questions",
   "/workspaces/text-eval/mods/cmd/escape",
