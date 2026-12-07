@@ -21,7 +21,7 @@ export const ROLES = Object.freeze({
 } as const);
 export type Role = keyof typeof ROLES;
 
-/** The Codex efforts in SKILL.md's role table; no file pins a model. A verifier runs at medium, always. */
+/** The Codex efforts for each role; no file pins a model. A verifier runs at medium, always. */
 const CODEX_EFFORT: Record<Role, string> = { implementor: 'max', verifier: 'medium' };
 
 /** protocol.md's `## ` sections by heading. */

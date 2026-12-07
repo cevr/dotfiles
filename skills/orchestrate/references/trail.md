@@ -20,7 +20,7 @@ Every cell is a single line, with no tab in it.
 ## Appending a row
 
 ```bash
-printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" batch-2 "landed verify-bar alone" "skill-modes conflicted on SKILL.md" "<run dir>/batch-2-findings.md" green >> "<run dir>/decisions.tsv"
+printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" batch-2 "landed verify-bar alone" "skill-modes conflicted on protocol.md" "<run dir>/batch-2-findings.md" green >> "<run dir>/decisions.tsv"
 ```
 
 A cell that comes from generated text has its tabs and newlines replaced by spaces first.
