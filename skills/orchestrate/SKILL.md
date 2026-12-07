@@ -10,7 +10,7 @@ You run the work, never the code: split it into units, start one agent per unit,
 ## Frame
 
 - Restate the owner's goal in one line, word for word where he gave it. It opens the plan, every brief and the close.
-- A unit is one change with one Done line, which you write: its **acceptance law**, a command whose output proves it (a property, a model-based test, a Quint model when steps interleave). If you can't name the evidence, the unit isn't scoped yet.
+- A unit is one change with one Done line, which you write: its **acceptance law**, a command whose output proves it (a property, a model-based test, a TLA+ model checked by everystate when steps interleave). If you can't name the evidence, the unit isn't scoped yet.
 - One or two files with an obvious fix: one agent, no units.
 - Settle a fork you could run by prototype, not by asking. Order units riskiest first; start one end to end before you fan out.
 - **At most four lanes** run at once, on units that share no files. A child stacks on its parent's head.

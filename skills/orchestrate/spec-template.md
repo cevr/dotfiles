@@ -17,7 +17,7 @@ Run `<run>` · unit dir `<run dir>/<unit>`
 <The files this unit may change; files other units own, and shared resources with their one owner.>
 
 ## Acceptance law
-<Runnable, red now: the command and the output that means done. A property, a model-based test, or a Quint model when steps interleave.>
+<Runnable, red now: the command and the output that means done. A property, a model-based test, or a TLA+ model checked by everystate when steps interleave.>
 
 ## Affected checks
 <The touched packages' tests and typecheck, lint of changed files, as commands. Never the full gate.>
