@@ -155,7 +155,11 @@ Rules that make it work live:
   becomes two cards tied with `⇄`.
 - **Line order inside a card:** verse bullets, table, `Ask:`, `↗`,
   `?`, `▸`, `⇄`. The eye learns where each kind sits.
-- **Bold is only the burden.**
+- **Bold is only the burden** in the source. `manna export` styles the note
+  itself: a verse bullet's reference bold, its gloss muted grey italic, the
+  verse text plain, and each `↗`, `?`, `▸` and `⇄` line on its own line.
+  Keep the `_Ref._ "verse" — gloss` form exactly; the styling and
+  `manna check` both read it.
 - **Hymns and central verse** (`kind: message`): three opening and three
   closing hymns to choose from, each confirmed with `manna hymns get`,
   and one central verse quoted in full. Studies and readings may omit them.
