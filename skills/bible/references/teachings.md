@@ -53,8 +53,9 @@ second, eyes down: the eye finds the ref, reads the verse, takes the gloss.
 - Italic ref, trailing period, then the KJV text, then **em-dash + gloss**.
 - **The verse text is there to be read aloud**: the whole verse, or one
   contiguous clause of it. No ellipses.
-- **The gloss is the payload** — the connection or point he may not have
-  made, telegraphic, one line. A verse bullet without a gloss is unfinished.
+- **The gloss is the payload** — what this verse says to the card's claim
+  and the document's burden, telegraphic, one line. A gloss that only
+  restates the verse, or makes a point off the subject, is rewritten. A verse bullet without a gloss is unfinished.
   An idea that came from a witness lives here, in plain words, with no name
   and no refcode.
 - **3–5 verse bullets per card.** A verse that is true but off the card's
@@ -63,16 +64,18 @@ second, eyes down: the eye finds the ref, reads the verse, takes the gloss.
 ### Threads — tangents he may pull
 
 ```markdown
-↗ whose servant: Rom 6:16 (to whom ye obey) → John 8:34 (servant of sin) → John 8:36 (free indeed)
+- ↗ whose servant
+  - _Rom 6:16._ "Know ye not, that to whom ye yield yourselves servants to obey, his servants ye are to whom ye obey; whether of sin unto death, or of obedience unto righteousness?" — what I obey owns me: the mastery question
+  - _John 8:36._ "If the Son therefore shall make you free, ye shall be free indeed." — the help of Hos 13:9 by name: the Son breaks the mastery
 ```
 
-- `↗`, a 2–4 word name, then 2–5 refs, each with a hook of 2–5 of the
-  verse's own words in parentheses. No full text: he turns to it if he
-  pulls it.
+- A bullet `- ↗` with a 2–4 word name; under it, indented, 2–3 verse
+  bullets in the Scripture form, each verse **quoted in full**.
+- **The gloss brings the tangent home**: it says what the verse adds to
+  this card's claim or the document's burden, so he can pull the thread
+  and land back on the subject.
 - Each thread leaves the card's claim and can be dropped without loss.
-  0–3 per card, after the verse bullets.
-- Every thread ref is fetched with `manna verse` like any other; the hook
-  is the verse's words, not a memory of them.
+  0–3 per card, after the verse bullets and `Ask:`.
 
 ### Ties — how cards relate
 
@@ -95,7 +98,7 @@ second, eyes down: the eye finds the ref, reads the verse, takes the gloss.
 | table    | A contrast (type/antitype, then/now): 2–3 columns, ≤4 words a cell  |
 
 No other markers. Retired: MAP, the `[Q]` index, `[WB]`, `[→]`,
-`[Aside]`, `[TANGENT]` (now `↗`), `[RQ]` (now `Ask:`), section
+`[Aside]`, `[TANGENT]` and ref-only chains (now `↗` with full verses), `[RQ]` (now `Ask:`), section
 numbers, section blockquote burdens, bold cluster headlines, and
 `[SOP]`/`[PIONEER]` lines in the note.
 
@@ -133,7 +136,10 @@ Central verse:
 
 Ask: [question to the audience]
 
-↗ [thread name]: Ref (hook) → Ref (hook) → Ref (hook)
+- ↗ [thread name]
+  - _Ref._ "the verse in full" — what it adds to this card's claim
+  - _Ref._ "the verse in full" — gloss
+
 ? [objection]? → [answer gist] — Ref; [second move] — Ref
 ▸ builds on: [Card title]
 ⇄ [Card title] · [Card title]
@@ -151,13 +157,16 @@ Rules that make it work live:
 - **A card is one claim.** Its heading says the claim in a few words, with
   no number and no ref, and it stands alone: a cold landing on any card
   must work. Folded in Apple Notes, the headings alone are the overview.
-- **One screen per card** (~15 rendered lines). A card that outgrows it
+- **One screen for a card's own verses** (its bullets, table and `Ask:`);
+  the threads sit below them. A card whose own verses outgrow a screen
   becomes two cards tied with `⇄`.
 - **Line order inside a card:** verse bullets, table, `Ask:`, `↗`,
   `?`, `▸`, `⇄`. The eye learns where each kind sits.
 - **Bold is only the burden** in the source. `manna export` styles the note
   itself: a verse bullet's reference bold, its gloss muted grey italic, the
-  verse text plain, and each `↗`, `?`, `▸` and `⇄` line on its own line.
+  verse text plain, each `?`, `▸` and `⇄` line on its own line, and each
+  marker in its own muted colour (thread names teal, `?` amber, `Ask:`
+  green, `▸` and `⇄` violet).
   Keep the `_Ref._ "verse" — gloss` form exactly; the styling and
   `manna check` both read it.
 - **Hymns and central verse** (`kind: message`): three opening and three
@@ -192,7 +201,7 @@ that carry its idea:
 ## Scripture rules
 
 - **Regenerating from a source** → every source verse appears (as a verse
-  bullet or a thread ref — present, always).
+  bullet on a card or under a thread — present, always).
 - KJV. Verse text verbatim from `manna verse` — never memory.
 - Every doctrinal claim carries a ref on its own line.
 - Strong's / Greek is auxiliary confirmation as a sub-bullet under its
