@@ -133,8 +133,6 @@ _Quarterly: [lesson title] · [dates] · Read: [the lesson's readings]_
 
 [WB]: [the board move, when the point has a shape]
 
-[SOP REFCODE] "punchline ≤30 words" — why it lands here
-
 - **Bridge:** [one line that hands the class to the next movement]
 
 ---
@@ -150,8 +148,6 @@ _Quarterly: [lesson title] · [dates] · Read: [the lesson's readings]_
 - [RQ] [the decision question, answered by faith, not by effort]
   → [the answer]
 
-[SOP or PIONEER REFCODE] "the closing witness"
-
 ---
 
 ## If asked
@@ -163,13 +159,13 @@ _Quarterly: [lesson title] · [dates] · Read: [the lesson's readings]_
 Rules of the shape:
 
 - **3–5 movements**, each one screen. Each has a **Say**, the verses the
-  class reads, one or two `[RQ]` questions with `→` answers, at most one
-  witness, and a **Bridge** — except the last movement, which bridges to
+  class reads, one or two `[RQ]` questions with `→` answers, and a
+  **Bridge** — except the last movement, which bridges to
   the Decision.
-- **One witness per movement**, the strongest the corpus has: a pioneer of
-  the 1888 message where one carries the point, otherwise SOP. Witness lines
-  follow `references/teachings.md` (refcode first, ≤30 words, one
-  contiguous clause).
+- **Bible only on the page.** The witnesses read for the week (a pioneer of
+  the 1888 message where one carries the point, otherwise SOP) go in the
+  sources file `references/teachings.md` describes; their ideas reach the
+  outline as verses and glosses.
 - **Every `[RQ]` has its `→` answer**, and the answer is in a verse already
   read. No open discussion prompts.
 - **The road is the MAP**: one line per movement, with the quarterly days
@@ -226,7 +222,7 @@ manna export -f outputs/sabbath-school/2026-Q2-W5.md
   the road to it. A day that doesn't serve the theme is left out.
 - **Don't ask a question you haven't answered** — every `[RQ]` carries its
   `→` answer from a verse on the table.
-- **Don't stack witnesses** — one per movement, the strongest.
+- **Don't put a witness on the page** — the quote goes in the sources file.
 - **Don't write prose paragraphs** — Say lines and bullets only.
 - **Don't paraphrase EGW from the EGW Notes PDF** — quote with the refcode.
 - **Don't skip the memory verse** — it anchors the Open.

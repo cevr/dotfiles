@@ -78,7 +78,9 @@ work from any cwd.
 2. **Generate the content yourself** using the format from the reference
    file — `manna` no longer has any AI generation commands.
 3. **Write the file** to the reference's output dir with frontmatter
-   (`created_at`, `topic`, `kind`, …).
+   (`created_at`, `topic`, `kind`, …). The note is Bible only: every EGW and
+   pioneer quote goes in `<slug>.sources.md` beside it, checked and never
+   exported (`references/teachings.md`, **Sources file**).
 4. **Check every quotation**: `manna check <file>` compares each
    `_Ref._ "…"` bullet with the KJV and each `[SOP]`/`[PIONEER]` line with
    the paragraph its refcode cites, and enforces the witness rules (no
