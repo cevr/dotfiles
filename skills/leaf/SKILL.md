@@ -45,7 +45,8 @@ If an install or removal succeeds but Leaf reports a cleanup failure, suggest `l
 | Read Markdown, reStructuredText, a README or notes | `leaf open README.md`, `docs/index.rst` |
 | Read a Word doc, deck or spreadsheet | `leaf open report.docx`, `talk.pptx`, `budget.xlsx` (also `.xls`, `.ods`, `.csv`, `.tsv`). Spreadsheets open in a grid the person can move around, select, sort and filter. CSV and TSV files can also be edited there, and are written only when the person saves. With `@` the person sends you the selected cells, with the header row, and a question |
 | Show a source file, script, config or log | `leaf open main.py`, `run.bat`, `Makefile`. Any text file opens as code, colored by its language |
-| Read a saved web page | `leaf open page.html` (no JavaScript runs; pages built by scripts show an error) |
+| Read a saved web page | `leaf open --reader page.html` (no JavaScript runs; pages built by scripts show an error) |
+| Check the layout of a PDF or HTML file: tables, columns, page breaks | `leaf open --browser report.pdf`. The reader reflows both to fit the terminal; the browser keeps the page as printed. `leaf open --reader report.pdf` reads it as text. The person may set `[reader] pdf = "browser"` or `html = "browser"`, and then plain `leaf open` uses the browser for local files |
 | Read an online article, paper or Markdown link | `leaf open https://…`. Readability text. PDF links open as PDFs, arXiv `/abs/` opens the full paper, GitHub `blob/…/*.md` opens the raw file |
 | Read documentation | `leaf docs neovim`, `leaf docs neovim keymaps`, `leaf docs axum http handler` or `leaf docs https://…` from any folder. Let the person choose between ambiguous matches. `F` searches topics, `f` finds page text, and `@` sends the selected passage and its source link with their question. No project version is inferred. |
 | Use a real, interactive web page: a dev server, a web app, a site that needs sign-in or JavaScript | `leaf browser [url]` (Terminal Browser or built-in WebKit on macOS, see below) |
@@ -155,7 +156,7 @@ This is text to speech in the reader. leaf has no speech-to-text input. `a` star
 - While a document or diff is open: **Ask Agent About Selection** (`⇧⌘A`)
 - While a document is open: **Read Aloud / Pause**, **Stop Reading Aloud**, **Read Faster**, **Read Slower**, **Next Sentence**, **Previous Sentence**, **Change Voice…**
 
-Documents open in the pane the palette was called from. If that pane is busy (an editor or an agent), leaf opens beside it instead. In remote Rex sessions, documents and diffs open on the host, which builds leaf with `cargo install leaf-reader` on first use if needed. The simulator needs a Mac host.
+Documents open in the pane the palette was called from. If that pane is busy (an editor or an agent), leaf opens beside it instead. In remote Rex sessions, documents and diffs open on the host. If leaf is missing, Rex uses the host's Cargo registry by default. `LEAF_REX_INSTALL_SOURCE=github-first` on the host tries the latest release tag before the registry. `LEAF_REX_INSTALL_SOURCE=none` requires a preinstalled copy. The simulator needs a Mac host.
 
 ## Keys, so you can tell the person what to press
 
