@@ -1,6 +1,6 @@
 ---
 name: alchemy
-description: Alchemy v2, Effect-native infrastructure as code (`alchemy.run.ts` stacks) with Infrastructure as Effects on top. Use when deploying or provisioning infrastructure (Railway, Cloudflare, AWS, DNS, custom domains), writing or reviewing `alchemy.run.ts`, binding cloud resources into Effect application code, building a backend with `@alchemy.run/domain` (commands, events, one Api projected to HTTP, CLI and MCP), running `alchemy` deploys, profiles, stages, state, or CI, or testing a domain model, a deployed stack, or a provider (`@alchemy.run/test`).
+description: "Deploy or test infrastructure with Alchemy v2 (`alchemy.run.ts`)."
 ---
 
 # Alchemy

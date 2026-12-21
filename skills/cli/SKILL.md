@@ -1,6 +1,6 @@
 ---
 name: cli
-description: CLI design patterns and best practices. Use when building command-line tools, designing commands/flags, formatting output, handling errors, managing config/credentials, reviewing CLI UX, or designing CLIs for AI agent consumers. Covers 12-Factor CLI, Unix philosophy, TTY detection, exit codes, NO_COLOR, XDG paths, agent DX (non-interactive defaults, idempotency, fail-fast errors, predictable structure, stdin/pipelines, --yes/--force, return data on success, schema introspection, input hardening, field masks, MCP surfaces).
+description: "Design or review a command-line tool: commands, flags, output, errors, config, use by agents."
 ---
 
 # CLI Design

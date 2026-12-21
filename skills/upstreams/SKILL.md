@@ -1,6 +1,7 @@
 ---
 name: upstreams
 description: Distill what changed in the outside skills we folded into our own (Emil Kowalski, Jakub Krehel, pstack, Matt Pocock, taste-skill, Fold, nando-skill and the rest in upstreams.json), and sync the okra-managed skills. Use for the weekly upstream review, "/upstreams", "check upstream skills", "what changed in Emil's skills", or when adding a new outside source we fold in.
+disable-model-invocation: true
 ---
 
 # Upstreams

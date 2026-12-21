@@ -1,6 +1,6 @@
 ---
 name: effect
-description: Opinionated guide for designing, building, and reviewing production TypeScript applications with Effect v4. Use for application architecture (package layout, hand-built contracts or an `@alchemy.run/domain` Api projected to CLI/HTTP/MCP/RPC, composition roots, replaceable infrastructure units, import boundaries), deep modules, Effect workflows, services, layers, schemas, tagged data, configuration, schedules, caches, streams, HTTP clients, resources, concurrency, or tests.
+description: "Write or review Effect v4 TypeScript: architecture, services, layers, schemas, errors, config, streams, HTTP, tests."
 ---
 
 # Effect

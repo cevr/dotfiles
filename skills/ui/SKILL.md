@@ -1,6 +1,6 @@
 ---
 name: ui
-description: Build, review, and polish user interfaces in any stack — web (React, Solid), Apple (SwiftUI, UIKit, AppKit), Android (Compose), or anything else that draws a UI. Use for any UI work — new screens, components, theming and design tokens, design systems from a spec, motion and animation, accessibility, typography, color, layout, interface copy — and for reviewing UI code, building from Figma or a design image, stress-testing a component with worst-case data, rendering every state, exploring variants, or explaining how an interface or effect was built.
+description: "Build, review or polish an interface on web, Apple, Android or a terminal: components, theming, motion, accessibility, copy, a Figma design."
 ---
 
 # UI

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Upstreams"
+  short_description: "Fold what changed in the outside skills ours distill."
+policy:
+  allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 ---
 name: project-scaffolding
-description: Scaffold new TypeScript projects with Effect, Bun, oxlint, oxlint-plugin-effect, oxfmt, lefthook, changesets, and Alchemy deploys. Use when starting a new project, setting up a monorepo, configuring tooling, adding CI/CD, Effect lint guidelines, or when asked to "scaffold", "bootstrap", "init", "set up a project", "create a new project", or "new repo". Covers CLI apps, monorepos laid out by context with a cmd/ folder per binary, deploying with Alchemy, and npm publishing.
+description: "Start a TypeScript repo, or add its tooling, CI, npm publishing or deploys (Bun, Effect, oxlint, lefthook, changesets)."
 ---
 
 # Project Scaffolding

@@ -1,6 +1,6 @@
 ---
 name: react
-description: React best practices for state management, state modeling (discriminated unions, reducers, state machines), server state (React Query, providers, feature data hooks), async patterns (use, useTransition, useOptimistic, Suspense), performance optimization, and avoiding common pitfalls. Use when writing React components, managing state, handling async operations, or structuring component hierarchies.
+description: "React state, server state, async, performance and component composition. Load `composition-patterns` for compound components."
 allowed-tools: Read, Grep, Glob, Edit, Write
 ---
 

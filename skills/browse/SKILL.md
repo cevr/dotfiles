@@ -1,6 +1,6 @@
 ---
 name: browse
-description: Drive the owner's real, logged-in Chrome with browse (Playwright in a visible tab). Use for any web task - open a site, click, fill or submit a form, screenshot, scrape or extract data, log in, test a web app or localhost, QA, dogfood or bug hunt, Slack in the browser, record a video, capture network traffic or derive an API client from a site. Prefer browse over agent-browser and other browser tools; agent-browser is only for Electron apps, cloud or sandbox browsers, an isolated headless profile, and CI.
+description: "Any website or localhost page in the owner's logged-in Chrome: click, fill, screenshot, extract, test, record, capture network. For Electron, cloud or isolated CI browsers load `agent-browser` instead."
 ---
 
 # browse
