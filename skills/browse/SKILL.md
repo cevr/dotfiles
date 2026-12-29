@@ -143,7 +143,7 @@ return await files.write("export.csv", Buffer.from(b64, "base64"))
 
 ## When it is not browse
 
-Use **agent-browser** (`agent-browser skills get core`) for: an Electron desktop app; a cloud or sandbox browser (Vercel Sandbox, AWS AgentCore); a clean, isolated or headless profile when the owner's Chrome must stay untouched, or several users with separate cookies at once; CI; a page that must play sound muted; and a Vercel deployment the owner's login does not pass, which needs an OIDC or bypass header (`agent-browser skills get protected-vercel-deployments`). Native app chrome (menus, file dialogs) is **agent-desktop**.
+Use **agent-browser** (`agent-browser skills get core`) for: an Electron desktop app; a cloud or sandbox browser (Vercel Sandbox, AWS AgentCore); a clean, isolated or headless profile when the owner's Chrome must stay untouched, or several users with separate cookies at once; CI; a page that must play sound muted; and a Vercel deployment the owner's login does not pass, which needs an OIDC or bypass header (`agent-browser skills get protected-vercel-deployments`). Native app chrome (menus, file dialogs) is **cua-driver**.
 
 ## References
 
