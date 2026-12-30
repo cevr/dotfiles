@@ -303,6 +303,22 @@
     }
   },
   {
+    "name": "pstack-skill-eval",
+    "repo": "cursor/plugins",
+    "paths": [
+      "pstack/skills/poteto-mode/playbooks/eval.md",
+      "pstack/skills/no-prose"
+    ],
+    "into": [
+      "retro"
+    ],
+    "license": "MIT",
+    "folded": {
+      "sha": "af458a9b16b38f5777f6961c27cd628910380dfa",
+      "date": "2026-12-30"
+    }
+  },
+  {
     "name": "pstack-new-skills",
     "repo": "cursor/plugins",
     "watch": "pstack",

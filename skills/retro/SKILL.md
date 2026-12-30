@@ -41,9 +41,21 @@ A retro asked for mid-run is **queued**: finish the work in flight to its next c
 
    Every proposed check proves itself red on a real past mistake (the commit or diff that made it).
 
-5. Present these candidates to the user, in order of severity, each with its evidence. Skill, `AGENTS.md` and principle edits land once the owner picks them.
+5. Present these candidates to the user, in order of severity, each with its evidence. Skill, `AGENTS.md` and principle edits land once the owner picks them, each skill edit proven first (Proving a skill edit, below).
 
 ## Reference
+
+### Proving a skill edit
+
+Scale the proof to the change: none for a mechanical fix (a typo, a moved path, a stale fact). An edit meant to change what an agent does is run against a **control**, the same skill unedited:
+
+1. **Freeze before the first run**: the variants, the tasks, the checks and the threshold that promotes the edit. A change after that starts a new experiment.
+2. **Pair the arms.** Edit and control run the same (task, model) cells, each run a fresh subagent in its own directory, on the model that reads the skill in production. Repeat each cell when chance could flip the verdict; a gap inside the spread is inconclusive. When the edit could over-trigger, add a **negative-control task**, one the edit should leave unchanged.
+3. **Keep the runs organic.** The prompt is what a user would type, and neither it nor a path says that this is a test or that another arm exists. Confirm from the transcripts that the edit arm opened the edited skill and that no run read the other arm.
+4. **Grade by deterministic checks first.** Only what they cannot decide goes to one **blinded judge**: a fresh Opus subagent that scores both arms in one pass, under neutral labels, never told which arm an output came from.
+5. **Apply the threshold as frozen.** An edit that misses it is dropped. The commit body states the cells, both arms' results and the verdict.
+
+Adapted from pstack (`cursor/plugins`, `pstack/skills/poteto-mode/playbooks/eval.md` and `pstack/skills/no-prose`), MIT.
 
 ### Implementation vs Review
 
