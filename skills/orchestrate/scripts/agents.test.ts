@@ -78,9 +78,9 @@ test('every role carries the kept rules: the brief is the bar, nothing-is-hard, 
   }
 });
 
-test('the verifier runs, never reviews, and files only what a run proves, in three verdict words', () => {
+test('the verifier runs, never reviews, and files as an issue only what a run reproduces, in two rounds and three verdict words', () => {
   const text = instructions('verifier', realProtocol, realSafety);
-  for (const part of ['you do not review it: you run it', 'File only what a run proves', 'Leave out what you did not run', '`pass`, `issues`', '`blocked` (what could not run; it never passes)'])
+  for (const part of ['you do not review it: you run it', 'File as an issue only what a run reproduces', 'goes under `Not reproduced`', 'There are two rounds at most', '`pass`, `issues`', '`blocked` (what could not run; it never passes)'])
     expect([part, text.includes(part)]).toEqual([part, true]);
   for (const gone of [/Test strength/, /Blocker or Major/, /On base/, /guard:/, /ACCEPTED|CHANGES REQUIRED/]) expect(text).not.toMatch(gone);
 });
