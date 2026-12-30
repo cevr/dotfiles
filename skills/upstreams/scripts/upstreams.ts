@@ -3,7 +3,8 @@
 // upstreams.json records the upstream commit we last read; a URL source (a
 // paste, a page) records the sha256 of the content we last read. `scan` lists
 // what changed upstream since then, `diff` shows it, and `mark` records a
-// reviewed head. `scan` also lists okra-managed skills an update would change,
+// reviewed head. A watched directory has no fold: `scan` lists the skills it
+// gained. `scan` also lists okra-managed skills an update would change,
 // and managed skills with local edits, which okra's update skips (`modified`).
 //
 // Usage: bun upstreams.ts scan [--json] [--notify]
@@ -21,8 +22,10 @@ import { join } from 'node:path';
 
 type Common = { name: string; into: string[]; license: string };
 export type RepoSource = Common & { repo: string; paths: string[]; folded: { sha: string; date: string } };
+// `watch` is a directory we read for skills it gains; nothing of it is folded.
+export type WatchSource = Common & { repo: string; watch: string; folded: { sha: string; date: string } };
 export type UrlSource = Common & { url: string; folded: { hash: string; date: string } };
-export type Source = RepoSource | UrlSource;
+export type Source = RepoSource | WatchSource | UrlSource;
 // `head` is the upstream commit, or the content hash for a URL source.
 export type Change = { source: Source; head: string; commits: string[]; stat: string };
 
@@ -31,6 +34,7 @@ const skillsDir = join(import.meta.dir, '..', '..');
 const cacheDir = join(homedir(), '.cache', 'upstreams');
 
 const isUrl = (s: Source): s is UrlSource => 'url' in s;
+const isWatch = (s: Source): s is WatchSource => 'watch' in s;
 const origin = (s: Source) => (isUrl(s) ? s.url : s.repo);
 const baseline = (s: Source) => (isUrl(s) ? s.folded.hash : s.folded.sha);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -51,6 +55,17 @@ export function urlChange(source: UrlSource, content: string): Change {
 
 const git = (dir: string, ...args: string[]) =>
   execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', maxBuffer: 256 << 20 }).trim();
+
+// The skill folders under `watch` at `head` that the folded commit does not have.
+function newSkills(source: WatchSource, dir: string, head: string): string[] {
+  const skillsAt = (sha: string) =>
+    git(dir, 'ls-tree', '-r', '--name-only', sha, '--', source.watch)
+      .split('\n')
+      .filter((path) => path.endsWith('/SKILL.md'))
+      .map((path) => path.slice(0, -'/SKILL.md'.length));
+  const known = new Set(skillsAt(source.folded.sha));
+  return skillsAt(head).filter((skill) => !known.has(skill));
+}
 
 const load = (): Source[] => JSON.parse(readFileSync(registryPath, 'utf8'));
 const save = (sources: Source[]) => writeFileSync(registryPath, JSON.stringify(sources, null, 2) + '\n');
@@ -83,7 +98,15 @@ const snapshotPath = (s: UrlSource) => join(cacheDir, 'url', `${s.name}.txt`);
 async function changeOf(source: Source): Promise<Change> {
   if (isUrl(source)) return urlChange(source, await download(source.url));
   const dir = sync(source.repo);
-  const head = fetched.get(source.repo)!;
+  return repoChange(source, dir, fetched.get(source.repo)!);
+}
+
+// What moved between the folded commit and `head` in a clone at `dir`.
+export function repoChange(source: RepoSource | WatchSource, dir: string, head: string): Change {
+  if (isWatch(source)) {
+    const skills = newSkills(source, dir, head);
+    return { source, head, commits: skills.map((skill) => `new skill: ${skill}`), stat: skills.length ? `${skills.length} new` : '' };
+  }
   const range = `${source.folded.sha}..${head}`;
   const commits = git(dir, 'log', '--format=%h %ad %s', '--date=short', range, '--', ...source.paths)
     .split('\n')
@@ -123,11 +146,11 @@ export function managed(command = okraDryRun, timeoutMs = okraTimeoutMs): Manage
 export function digest(changes: Change[], m: Managed): string {
   const moved = changes.filter((c) => c.commits.length);
   const lines = [`# Upstream skills, ${today()}`, ''];
-  lines.push(`## Folded sources: ${moved.length} of ${changes.length} moved`, '');
+  lines.push(`## Sources: ${moved.length} of ${changes.length} moved`, '');
   for (const c of moved) {
     const s = c.source;
-    lines.push(`### ${s.name} (${origin(s)}, ${s.license}) → ${s.into.join(', ')}`);
-    const count = isUrl(s) ? '' : `${c.commits.length} commits; `;
+    lines.push(`### ${s.name} (${origin(s)}, ${s.license}) → ${isWatch(s) ? 'watched, nothing folded' : s.into.join(', ')}`);
+    const count = isUrl(s) || isWatch(s) ? '' : `${c.commits.length} commits; `;
     lines.push(`${baseline(s).slice(0, 7)}..${c.head.slice(0, 7)}: ${count}${c.stat}`);
     for (const commit of c.commits.slice(0, 15)) lines.push(`- ${commit}`);
     if (c.commits.length > 15) lines.push(`- … ${c.commits.length - 15} more`);
@@ -172,7 +195,7 @@ async function main() {
         const moved = changes.filter((c) => c.commits.length).length;
         const pending = moved + m.outdated.length + m.modified.length;
         if (pending > 0) {
-          const message = `${moved} folded sources moved, ${m.outdated.length} managed skills outdated. Run /upstreams.`;
+          const message = `${moved} sources moved, ${m.outdated.length} managed skills outdated. Run /upstreams.`;
           execFileSync('osascript', ['-e', `display notification "${message}" with title "Upstream skills"`]);
         }
       }
@@ -198,7 +221,10 @@ async function main() {
       return;
     }
     const dir = sync(source.repo);
-    console.log(git(dir, 'diff', ...args, source.folded.sha, fetched.get(source.repo)!, '--', ...source.paths));
+    const head = fetched.get(source.repo)!;
+    const paths = isWatch(source) ? newSkills(source, dir, head) : source.paths;
+    // With no path, git would show the whole repo's diff.
+    if (paths.length) console.log(git(dir, 'diff', ...args, source.folded.sha, head, '--', ...paths));
   } else if (command === 'mark') {
     const sources = load();
     const before = option('--before');
