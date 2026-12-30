@@ -35,7 +35,7 @@ Done when every commit in the scan has a sort. A new upstream skill that deserve
 
 ## 4. Fold what you take
 
-- Put each rule where its single source of truth already lives in our skill; extend that passage instead of adding a parallel one. Follow `writing-for-agents`.
+- Put each rule where its single source of truth already lives in our skill; extend that passage instead of adding a parallel one. Follow `writing-for-agents`, and prove the edit by [`retro`](../retro/SKILL.md) → Proving a skill edit.
 - **License**: MIT text may be adapted with the credit line the skill already carries. A source with no license is restated in our own words, never copied.
 - One commit per target skill: `docs(<skill>): fold <source>: <what changed>`, with the upstream range (`abc1234..def5678`) in the body.
 - **Keep our rules.** Upstream cutting a rule is not a reason to cut ours: take its new rules and sharper wording, never its deletions. Before the commit, `bun ~/.claude/skills/upstreams/scripts/lost-sentences.ts <base> <old files> <target files>` (for example `HEAD principles/ skills/principle-*/SKILL.md`) lists each old sentence no target still holds; put each one back, or name it in the report as a pure rewording and where its words now live. It exits 0 when none is lost.
@@ -55,3 +55,5 @@ Report per source: taken (with the commit), already have, rejected (why), out of
 When we fold a new outside skill, add an entry to `upstreams.json` (`name`, `repo`, `paths` as git pathspecs, `into`, `license`) in the same commit as the fold, then `mark <name>` to record the head you read. For an older fold, `mark <name> --before <fold commit time>` records the last upstream commit before it.
 
 A source with no repo (a paste, a page) takes `url` in place of `repo` and `paths`: the raw content's address, not the HTML page around it, so a site redesign does not read as a change. `mark` stores the sha256 of that content as `folded.hash` and keeps a snapshot in `~/.cache/upstreams/url/`; `scan` reports the source as moved when the hash differs, and `diff` compares the content against that snapshot.
+
+A pack whose new skills we want to hear about, with nothing folded, takes `watch` (a directory in `repo`) in place of `paths`, and an empty `into`. `scan` lists each skill folder added under it since the recorded commit, `diff` shows those folders, and `mark` moves the commit once they are read.

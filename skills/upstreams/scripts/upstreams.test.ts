@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { digest, managed, sha256, urlChange, type UrlSource } from './upstreams';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { digest, managed, repoChange, sha256, urlChange, type UrlSource, type WatchSource } from './upstreams';
 
 const content = '# Cleaning copy\n\nWalk each string down the ladder.\n';
 const source = (hash: string): UrlSource => ({
@@ -28,6 +32,43 @@ describe('a URL source', () => {
     expect(text).toContain('1 of 1 moved');
     expect(text).toContain('### clean-copy (https://paste.example/raw/abc, none: restate, never copy) → ui');
     expect(text).toContain(`${before.slice(0, 7)}..${sha256(edited).slice(0, 7)}: ${edited.length} bytes now`);
+  });
+});
+
+describe('a watched directory', () => {
+  test('lists a skill folder added since the last read, not an edit to a skill it already had', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'upstreams-'));
+    const git = (...args: string[]) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8' }).trim();
+    const commit = (skill: string, text: string) => {
+      mkdirSync(join(dir, 'pack/skills', skill), { recursive: true });
+      writeFileSync(join(dir, 'pack/skills', skill, 'SKILL.md'), text);
+      git('add', 'pack');
+      git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', skill);
+      return git('rev-parse', 'HEAD');
+    };
+    try {
+      git('init', '-q');
+      const read = commit('tdd', 'one');
+      const watch: WatchSource = {
+        name: 'pack-new-skills',
+        repo: 'someone/pack',
+        watch: 'pack',
+        into: [],
+        license: 'MIT',
+        folded: { sha: read, date: '2026-12-30' },
+      };
+
+      const edited = repoChange(watch, dir, commit('tdd', 'two'));
+      expect(digest([edited], noManaged)).toContain('Unchanged: pack-new-skills');
+
+      const added = repoChange(watch, dir, commit('project-goals', 'new'));
+      const text = digest([added], noManaged);
+      expect(text).toContain('### pack-new-skills (someone/pack, MIT) → watched, nothing folded');
+      expect(text).toContain('- new skill: pack/skills/project-goals');
+      expect(text).not.toContain('pack/skills/tdd');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
