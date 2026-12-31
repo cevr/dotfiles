@@ -15,7 +15,7 @@ A user finds notes by title or body text, opens a result, and can tell "no match
 - The `Search` button in the toolbar.
 - `/` while focus is outside a text field.
 
-## Driving it with browse
+## Driving it with Ardia
 
 - **Preconditions:** the baseline seed; no dialog open.
 - **States:** default, focus-visible, open, loading, empty. Error is `n/a` (search is local).
@@ -28,7 +28,7 @@ A user finds notes by title or body text, opens a result, and can tell "no match
 5. **Open result.** `await page.getByRole("link", { name: "Quarterly plan", exact: true }).click()`. The dialog closes, and the URL ends `/notes/quarterly-plan`.
 6. **Empty state.** Reopen search and fill `volcano`. A status `No matching notes` appears after the results settle.
 7. **Clear.** `await page.getByRole("button", { name: "Clear search", exact: true }).click()`. The searchbox is empty and the `Recent notes` region is back.
-8. **Proof.** At step 3, in the same execute: `await files.write("$EVIDENCE/search/results.aria.txt", String(await snapshot()))` and `await page.screenshot({ path: "$EVIDENCE/search/results.png" })`. Both show the query and `Quarterly plan`.
+8. **Proof.** After step 3, before step 4, from the shell: `ardia browse snapshot --full --session $RUN --with-screenshot $EVIDENCE/search/results.png > $EVIDENCE/search/results.aria.txt`. Both show the query and `Quarterly plan`.
 
 ## Gotchas
 
