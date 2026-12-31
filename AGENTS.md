@@ -21,7 +21,7 @@ I'm Cristian (@cevr, seeve.c@gmail.com). Personal repos are in `~/Developer/pers
 ## This machine
 
 - `rm` build output, caches and scratch; use `trash` for data of mine I might want back. Never run `rm -rf` on home, root or a repository root, `git reset --hard`, or a forced wide `git clean`: they destroy files and uncommitted work for good, and in OpenCode nothing stops you.
-- Open web pages with Playwright or the browse tool, never by starting a Chrome binary: a headless or DevTools Chrome without `--use-mock-keychain --password-store=basic` puts a keychain dialog on my screen, and nothing refuses such a launch. Never run another project's or another commit's browser launcher (a bisect, an old checkout, a vendor script) without the prefix `CHROME="$HOME/Developer/personal/dotfiles/claude/bin/chrome-mock-keychain"`, which starts its Chrome with both flags.
+- Open web pages with Ardia (the `ardia` skill: its MCP tools or `ardia browse`) or Playwright, never by starting a Chrome binary: a headless or DevTools Chrome without `--use-mock-keychain --password-store=basic` puts a keychain dialog on my screen, and nothing refuses such a launch. Never run another project's or another commit's browser launcher (a bisect, an old checkout, a vendor script) without the prefix `CHROME="$HOME/Developer/personal/dotfiles/claude/bin/chrome-mock-keychain"`, which starts its Chrome with both flags.
 - `bite-workbox` and `bite-cristian` are one host, Bite's devbox. `bite-hel` is another, Ergo's.
 - If `http://localhost:8228` answers, show a long task's progress on Sideshow (`sideshow agent-howto` first). Other devices can open those pages, so put nothing private there.
 
