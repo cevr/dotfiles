@@ -25,7 +25,7 @@ An agent appends a row as soon as it opens a source, before reading it in full, 
 
 ## The swarm
 
-Start one background agent per angle and kind of place, with a fresh context each, as many at once as the host's pace allows. Give each the question, its angle, its places, the folder, and the ledger rule. Favour breadth: ten agents in ten places beat one agent reading deeply.
+Start 25 to 50 background agents on DeepSeek (in OpenCode: agent `worker`, model `opencode-go/deepseek-v4.1-flash`), one per angle and kind of place, each with a fresh context. Split angles and places further until there are that many distinct jobs; a narrow question takes the low end. Give each the question, its angle, its places, the folder, and the ledger rule. Favour breadth: many agents in many places beat one agent reading deeply.
 
 Places, and none is optional for an open question:
 
