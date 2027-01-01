@@ -10,10 +10,10 @@ Drives the user's running Ardia browser over a warm daemon with saved logins, ta
 
 ## Operating Rules
 
-1. **Use `ardia browse script --close` for complex tasks.** Put loops, branching, extraction and verification in one call and return only the requested fields. Use `ardia repl` or MCP `browser_repl` when exploration needs variables and tab handles to persist across calls.
-2. **Pick the lightest reader.** Use `ardia browse here` / `snapshot -i` for compact interactive structure, `screenshot` + `display()` for visual/layout tasks, `p.form()` / `p.query()` for forms & tables, and `ardia browse read <url...>` for fast text & multi-URL reading (fetches same-origin URLs in-tab, falls back to background tabs).
-3. **Don't poll.** Actions (`p.click`, `p.fill`, `p.select`, `p.goto`) already wait for the page to settle and report what they changed; skip manual `p.wait(...)` sleeps and poll loops. For forms, call `p.form()` once, then fill and submit every field in the same call.
-4. **Drop down when needed.** Use `ardia browse cdp <Domain.method>` for raw DevTools Protocol, `ardia call <method>` for browser control (`references/automation.md`), and `ardia computer` for native macOS UI.
+1. **Pick `ardia repl` vs `ardia browse script --close`.** Prefer `ardia repl` (or MCP `browser_repl`) for multi-step forms, canvas/grid apps, and keep-tab workflows where variables and tab handles persist across turns; use `ardia browse script --close` for read-only multi-site scraping and one-shot tasks. Always print raw source URLs and key extracted rows in script output before summarizing.
+2. **Pick the lightest reader.** Use `ardia browse here` / `snapshot -i` (repeat `-i` and `-i --fold` snapshots auto-diff; a plain `snapshot` prints the whole page, `--diff` its changes) for compact structure, `screenshot` + `display()` for visual/layout tasks, `p.form({ all: true, scroll: true })` / `ardia browse form --all --scroll` (`scroll` finds lazy-mounted sections) & `p.query()` for forms/tables, and `ardia browse read <url...>` for fast text & multi-URL reading.
+3. **Batch pointer choreography & don't poll.** For canvas/grid clicks or drawing, use `p.mouse.clickBatch([[x, y], ...])` / `p.mouse.stroke([[x, y], ...])` (or `ardia browse mouse click-batch` / `stroke`) instead of per-click loops. Actions (`p.click`, `p.fill`, `p.select`, `p.goto`) already settle and report changes; skip manual `p.wait(...)` sleeps. For forms, call `p.form({ all: true, scroll: true })` once, then fill and submit in the same call.
+4. **Keep only the tabs you mean to.** Use `closeTabs({ keep: [p] })`, `keepTabs(p)`, or `ardia browse script --close --keep <label>` when keeping a result tab while closing the rest. Drop down to `ardia browse cdp <Domain.method>`, `ardia call <method>` (`references/automation.md`), or `ardia computer` when needed.
 
 ## First task
 
@@ -38,8 +38,8 @@ return await withTabs(urls, pages => Promise.all(pages.map(async p => ({
 EOF
 ```
 
-- **Tabs & cleanup:** `openTab(url)`, `openTabs(urls)`, `withTab(url, fn)`, `withTabs(urls, fn)`, `attachActiveTab()`, `attachTab(idOrUrl)`, `closeTab(p)`, `closeTabs()`, `listTabs()`. Leave 0 tabs you opened open (`withTab`/`withTabs`, `closeTabs()`, or `--close`); never navigate or close the user's active tab unless asked.
-- **Read & act on `p`:** `snapshot(p, { interactive: true })` (auto-diffs), `p.read()`, `p.form()`, `p.query(sel, { fields })`, `p.fetch(url)`, `p.evaluate(fn)`, `p.screenshot({ annotate: true })`, `p.getByRole`/`getByLabel`/`getByText`/`locator` (`.click()`, `.fill()`, `.selectOption()`, `.allTexts()`, `.waitFor()`), `p.fillForm(obj)`, `read(urls)`, `readUrls(urls)`. Pass snapshot refs directly (`p.click('@e5')`).
+- **Tabs & cleanup:** `openTab(url, { label })`, `openTabs(urls)`, `withTab(url, fn)`, `withTabs(urls, fn)`, `attachActiveTab()`, `attachTab(idOrUrl)`, `closeTab(p)`, `closeTabs({ keep })`, `keepTabs(p)`, `listTabs()`. Leave 0 unwanted tabs open (`withTab`/`withTabs`, `closeTabs({ keep })`, or `--close --keep <label>`); never navigate or close the user's active tab unless asked.
+- **Read & act on `p`:** `snapshot(p, { interactive: true })` (auto-diffs), `p.read()`, `p.form({ all: true })`, `p.query(sel, { fields })`, `p.fetch(url)`, `p.evaluate(fn)`, `p.screenshot({ annotate: true })`, `p.mouse.clickBatch(pts)`, `p.mouse.stroke(pts)`, `p.getByRole`/`getByLabel`/`getByText`/`locator` (`.click()`, `.fill()`, `.selectOption()`, `.allTexts()`, `.waitFor()`), `p.fillForm(obj)`, `read(urls)`, `readUrls(urls)`. Pass snapshot refs directly (`p.click('@e5')`).
 - **One-liners (`ardia browse`):** `ardia browse here`, `ardia browse open <url> --read`, `ardia browse read <u1> <u2>`, `ardia browse screenshot --annotate page.png`, `ardia browse close`. Run `ardia browse --help-all` for the full command catalog.
 
 ## Safety & References
@@ -50,7 +50,7 @@ EOF
 
 ## Commands
 
-`ardia browse` takes a11y, addinitscript, auth, back, batch, cdp, check, click, clipboard, close, console, cookies, dblclick, dialog, diff, download, drag, edit-cell, errors, eval, fill, fill-otp, find, flow, focus, form, forward, frame, get, here, highlight, hover, is, issues, keyboard, keydown, keyup, links, logpoint, mouse, network, notes, open, pdf, perf, plugin, press, profiler, pushstate, query, react, read, read-urls, record, reload, removeinitscript, repl, screenshot, script, scroll, scrollintoview, select, session, set, snapshot, state, stdio, storage, stream, styles, tab, text, tool, tools, trace, type, uncheck, upload, vitals, wait, window.
+`ardia browse` takes a11y, addinitscript, auth, back, batch, cdp, check, check-layout, click, clipboard, close, console, cookies, dblclick, dialog, diff, download, drag, edit-cell, errors, eval, fill, fill-otp, find, flow, focus, form, forward, frame, get, here, highlight, hover, is, issues, keyboard, keydown, keyup, links, logpoint, mouse, network, notes, open, pdf, perf, plugin, press, profiler, pushstate, query, react, read, read-urls, record, reload, removeinitscript, repl, screenshot, script, scroll, scrollintoview, select, session, set, snapshot, state, stdio, storage, stream, styles, tab, text, tool, tools, trace, type, uncheck, upload, vitals, wait, window.
 Aliases: exit, quit = close; evaluate, js = eval; goto, navigate, visit = open; key = press; refresh = reload; shot = screenshot; scrollinto = scrollintoview; snap = snapshot. Every form and flag: `references/commands.md`.
 
 A mistyped command or flag names the closest one. A failure ends with its stable `(code)`, and when one command fixes
